@@ -1,69 +1,85 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+export const metadata: Metadata = {
+  title: "Landing pages",
+  description: "Index of all landing pages in this project.",
+};
+
+const LANDING_ROOT = join(process.cwd(), "app", "landingPages");
+
+function getLandingPages(): string[] {
+  if (!existsSync(LANDING_ROOT)) return [];
+
+  return readdirSync(LANDING_ROOT, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(LANDING_ROOT, entry.name, "page.tsx")))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b));
+}
 
 export default function Home() {
+  const pages = getLandingPages();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-16 sm:px-10 sm:py-24">
+      <header className="mb-12 border-b border-zinc-200 pb-8 dark:border-zinc-800">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+          app/landingPages
+        </p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-black sm:text-5xl dark:text-zinc-50">
+          Landing pages
+        </h1>
+        <p className="mt-3 max-w-xl text-lg leading-8 text-zinc-600 dark:text-zinc-400">
+          {pages.length} page{pages.length === 1 ? "" : "s"} available. Select one to open it.
+        </p>
+      </header>
+
+      {pages.length === 0 ? (
+        <p className="text-zinc-600 dark:text-zinc-400">
+          No landing pages found. Add a folder with a <code className="font-mono">page.tsx</code> inside{" "}
+          <code className="font-mono">app/landingPages</code>.
+        </p>
+      ) : (
+        <ul className="grid gap-6 sm:grid-cols-2">
+          {pages.map((folder) => (
+            <li
+              key={folder}
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-600"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              <div className="relative aspect-[16/10] overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+                <iframe
+                  src={`/landingPages/${folder}`}
+                  title={`${folder} preview`}
+                  loading="lazy"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="pointer-events-none h-[calc(100%+18px)] w-[calc(100%+18px)] border-0"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4 p-5">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h2 className="truncate text-lg font-semibold tracking-tight text-black dark:text-zinc-50">
+                    {folder}
+                  </h2>
+                  <code className="truncate font-mono text-xs text-zinc-500 dark:text-zinc-500">
+                    /landingPages/{folder}
+                  </code>
+                </div>
+                <span className="shrink-0 text-sm font-medium text-black transition-transform group-hover:translate-x-1 dark:text-zinc-50">
+                  Open page →
+                </span>
+              </div>
+              <Link
+                href={`/landingPages/${folder}`}
+                aria-label={`Open ${folder}`}
+                className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black dark:focus-visible:outline-zinc-100"
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
   );
 }

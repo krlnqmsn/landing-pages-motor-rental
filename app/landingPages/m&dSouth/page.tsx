@@ -1,0 +1,1398 @@
+"use client";
+
+/* =====================================================================
+   1. IMPORTS + FONTS
+   ===================================================================== */
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
+import Image from "next/image";
+import dynamic from "next/dynamic";
+import { DM_Sans, Poppins } from "next/font/google";
+
+const displayFont = Poppins({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--rb-font-display",
+  display: "swap",
+  fallback: ["system-ui", "Arial", "sans-serif"],
+});
+const bodyFont = DM_Sans({
+  subsets: ["latin"],
+  variable: "--rb-font-body",
+  display: "swap",
+  fallback: ["system-ui", "Arial", "sans-serif"],
+});
+
+/* Leaflet needs the browser, so the map is loaded after hydration. */
+const ContactMap = dynamic(() => import("./ContactMap"), {
+  ssr: false,
+  loading: () => <p className="rb-map__loading">Loading map…</p>,
+});
+
+/* =====================================================================
+   2. TYPES
+   ===================================================================== */
+type Category = "scooter" | "underbone" | "big";
+type Filter = "all" | Category;
+type IconName =
+  | "helmet" | "key" | "fuel" | "license" | "calendar" | "pin" | "wrench"
+  | "shield" | "phone" | "mail" | "clock" | "check" | "star" | "arrow"
+  | "menu" | "close" | "facebook" | "instagram" | "plus";
+
+interface Motorcycle {
+  id: string;
+  name: string;
+  category: Category;
+  cc: number;
+  transmission: string;
+  fuel: string;
+  rate: number;
+  desc: string;
+  details: string[];
+  img: string;
+  alt: string;
+}
+interface RateRow {
+  category: Category;
+  label: string;
+  bikes: string;
+  daily: number;
+  weekly: number;
+  weeklySave: number;
+  monthly: number;
+  monthlySave: number;
+  deposit: number;
+}
+interface Addon { name: string; price: string }
+interface Policy { title: string; text: string }
+interface Faq { q: string; a: string }
+interface Testimonial {
+  name: string;
+  bike: string;
+  length: string;
+  rating: number;
+  quote: string;
+  span: "lg" | "md" | "sm";
+}
+interface Step { title: string; text: string; icon: IconName }
+interface Stat { id: string; value: number; decimals: number; suffix: string; label: string }
+interface Requirement { title: string; text: string }
+interface WhyItem { title: string; text: string; icon: IconName }
+interface NavItem { label: string; href: string }
+
+/* =====================================================================
+   3. DATA  (all image URLs live here)
+   ===================================================================== */
+const px = (id: number, w = 1200): string =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+
+const IMAGES = {
+  hero: px(2887804, 1600), // motorcycle parked on open road, water view
+  about: px(2887785, 1200), // motorcycle parked by a lake
+  why: px(5661487, 1000), // parked bike with helmet
+  scooterA: px(29344830), // red scooter on street
+  scooterB: px(34863410), // orange scooter on street
+  underboneA: px(10383336), // small bike on sunlit road
+  underboneB: px(3641770), // small bike on misty road
+  bigA: px(1715192), // classic big bike on tree-lined road
+  bigB: px(2887807), // rider on open highway
+};
+
+const NAV: NavItem[] = [
+  { label: "Home", href: "#home" },
+  { label: "Our Motorcycles", href: "#fleet" },
+  { label: "Rates & Requirements", href: "#rates" },
+  { label: "How It Works", href: "#how" },
+  { label: "About Us", href: "#about" },
+  { label: "Contact", href: "#contact" },
+];
+
+const TRUST: { icon: IconName; title: string; text: string }[] = [
+  { icon: "helmet", title: "Helmet included", text: "One per rider, every rental" },
+  { icon: "shield", title: "No hidden fees", text: "Deposit and rate told upfront" },
+  { icon: "clock", title: "Pickup from 8 AM", text: "Open daily until 6 PM" },
+  { icon: "calendar", title: "Daily rates from ₱500", text: "Weekly and monthly discounts" },
+];
+
+const CATEGORY_LABEL: Record<Category, string> = {
+  scooter: "Scooter",
+  underbone: "Underbone",
+  big: "Big bike",
+};
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: "all", label: "All bikes" },
+  { id: "scooter", label: "Scooters" },
+  { id: "underbone", label: "Underbones" },
+  { id: "big", label: "Big bikes" },
+];
+
+const MOTORCYCLES: Motorcycle[] = [
+  {
+    id: "click125",
+    name: "Honda Click 125i",
+    category: "scooter",
+    cc: 125,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    rate: 500,
+    desc: "Light, easy to park and easy on fuel. The one most first-time renters pick for city errands and short day trips.",
+    details: ["Under-seat storage fits a helmet", "150 km per day included", "Deposit ₱3,000, refunded on return", "Weekly ₱3,000, monthly ₱10,500"],
+    img: IMAGES.scooterA,
+    alt: "Red scooter parked on a quiet street, ready for pickup",
+  },
+  {
+    id: "nmax155",
+    name: "Yamaha NMAX 155",
+    category: "scooter",
+    cc: 155,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    rate: 800,
+    desc: "A bigger, steadier scooter with a roomy seat. Good for two people, longer commutes and highway stretches.",
+    details: ["Comfortable for rider plus one passenger", "150 km per day included", "Deposit ₱3,000, refunded on return", "Weekly ₱4,800, monthly ₱17,000"],
+    img: IMAGES.scooterB,
+    alt: "Orange scooter parked beside a building on a city street",
+  },
+  {
+    id: "sniper155",
+    name: "Yamaha Sniper 155",
+    category: "underbone",
+    cc: 155,
+    transmission: "6-speed manual",
+    fuel: "Gasoline",
+    rate: 700,
+    desc: "A light manual bike with a sporty feel. Quick through traffic and comfortable for a full day in the saddle.",
+    details: ["Manual clutch, basic experience needed", "150 km per day included", "Deposit ₱3,000, refunded on return", "Weekly ₱4,200, monthly ₱15,000"],
+    img: IMAGES.underboneA,
+    alt: "Small motorcycle parked on a sunlit road with trees behind",
+  },
+  {
+    id: "raider150",
+    name: "Suzuki Raider R150 Fi",
+    category: "underbone",
+    cc: 150,
+    transmission: "6-speed manual",
+    fuel: "Gasoline",
+    rate: 650,
+    desc: "A tough, simple underbone that rental riders have trusted for years. Easy to handle and cheap to run.",
+    details: ["Manual clutch, basic experience needed", "150 km per day included", "Deposit ₱3,000, refunded on return", "Weekly ₱3,900, monthly ₱14,000"],
+    img: IMAGES.underboneB,
+    alt: "Motorcycle parked on a misty country road",
+  },
+  {
+    id: "himalayan",
+    name: "Royal Enfield Himalayan 411",
+    category: "big",
+    cc: 411,
+    transmission: "5-speed manual",
+    fuel: "Gasoline",
+    rate: 2200,
+    desc: "An upright, stable bike for long rides and rough roads. Pack a bag and head for Tagaytay or Batangas.",
+    details: ["Luggage rack fitted", "200 km per day included", "Deposit ₱10,000, refunded on return", "Renter must be 21+, with 1 year riding experience"],
+    img: IMAGES.bigA,
+    alt: "Classic motorcycle parked on a tree-lined road",
+  },
+  {
+    id: "cb500x",
+    name: "Honda CB500X",
+    category: "big",
+    cc: 471,
+    transmission: "6-speed manual",
+    fuel: "Gasoline",
+    rate: 3000,
+    desc: "Our touring bike. Smooth, light for its size and happy on the highway. For riders who already own a big-bike license.",
+    details: ["Windscreen and top box on request", "200 km per day included", "Deposit ₱10,000, refunded on return", "Renter must be 21+, with 1 year riding experience"],
+    img: IMAGES.bigB,
+    alt: "Rider on a touring motorcycle on an open highway",
+  },
+];
+
+const RATES: RateRow[] = [
+  { category: "scooter", label: "Scooter", bikes: "Click 125i, NMAX 155", daily: 500, weekly: 3000, weeklySave: 500, monthly: 10500, monthlySave: 4500, deposit: 3000 },
+  { category: "underbone", label: "Underbone", bikes: "Sniper 155, Raider R150", daily: 650, weekly: 3900, weeklySave: 650, monthly: 14000, monthlySave: 5500, deposit: 3000 },
+  { category: "big", label: "Big bike", bikes: "Himalayan 411, CB500X", daily: 2200, weekly: 13000, weeklySave: 2400, monthly: 45000, monthlySave: 21000, deposit: 10000 },
+];
+
+const INCLUSIONS: string[] = [
+  "Helmet for the rider, cleaned after every rental",
+  "Basic breakdown assistance within Las Piñas, Parañaque, Muntinlupa and Cavite",
+  "Phone holder fitted on the handlebar",
+  "Rain coat set in the compartment",
+  "Copy of OR/CR and the shop’s contact card",
+  "150 km per day on scooters and underbones, 200 km on big bikes",
+];
+
+const ADDONS: Addon[] = [
+  { name: "Extra helmet (passenger)", price: "₱50 / day" },
+  { name: "Top box", price: "₱100 / day" },
+  { name: "Delivery or pickup, nearby cities", price: "₱300 one way" },
+  { name: "Early pickup before 8 AM", price: "₱200" },
+];
+
+const POLICIES: Policy[] = [
+  { title: "Fuel", text: "Return the bike with the same fuel level you started with. If it comes back lower, we refill it and charge the fuel plus a flat ₱120." },
+  { title: "Late return", text: "One hour grace. After that it is ₱100 per hour on scooters and underbones, ₱250 per hour on big bikes, never more than the daily rate." },
+  { title: "Extra distance", text: "Kilometers over the daily limit are ₱5 each, counted at return." },
+];
+
+const REQUIREMENTS: Requirement[] = [
+  { title: "Valid driver’s license", text: "Philippine or international license with a motorcycle restriction code. Minimum age 18 for scooters and underbones, 21 for big bikes with 1 year of riding." },
+  { title: "One government ID", text: "A second valid ID besides your license: UMID, PhilSys, passport or postal ID. We keep a photo, not the original." },
+  { title: "Passport for foreign guests", text: "Bring your passport and the name of the hotel or address where you are staying." },
+  { title: "Security deposit", text: "₱3,000 for scooters and underbones, ₱10,000 for big bikes. Refunded in full after inspection at return, the same day by cash or GCash." },
+  { title: "Payment", text: "Rental fee is paid at pickup. We accept cash, GCash, Maya and bank transfer." },
+  { title: "Return condition", text: "Same fuel level, no new damage, helmet and keys returned on time. Lost keys or helmets are charged at replacement cost." },
+];
+
+const WHY: WhyItem[] = [
+  { title: "Affordable rates", text: "Daily rates start at ₱500. Rent for a week and the seventh day is on us.", icon: "calendar" },
+  { title: "Well-maintained bikes", text: "Every bike gets an oil, brake and tire check before it goes out, and a wash when it comes back.", icon: "wrench" },
+  { title: "An easy process", text: "Send an inquiry, confirm the bike and dates, bring your documents. Pickup takes about 15 minutes.", icon: "key" },
+  { title: "Flexible rental periods", text: "From one day to one month. Delivery and early pickup in nearby cities on request.", icon: "clock" },
+  { title: "Support while you ride", text: "Call or message us during the rental. If something goes wrong on the road, someone picks up.", icon: "phone" },
+];
+
+const STEPS: Step[] = [
+  { title: "Choose your motorcycle", text: "Browse the fleet and pick a bike that fits your trip and your license.", icon: "helmet" },
+  { title: "Send us an inquiry", text: "Tell us the bike, your dates and how many riders. Use the form below, call or message.", icon: "mail" },
+  { title: "Confirm details with the shop", text: "We reply with the rate, deposit and pickup time. Nothing is charged online.", icon: "license" },
+  { title: "Pick up your motorcycle", text: "Show your documents, check the bike with us, take the keys and go.", icon: "key" },
+];
+
+const STATS: Stat[] = [
+  { id: "bikes", value: 18, decimals: 0, suffix: "", label: "Bikes in the fleet" },
+  { id: "renters", value: 2400, decimals: 0, suffix: "+", label: "Happy renters" },
+  { id: "years", value: 6, decimals: 0, suffix: "", label: "Years operating" },
+  { id: "rating", value: 4.9, decimals: 1, suffix: "/5", label: "Average rating" },
+];
+
+const TESTIMONIALS: Testimonial[] = [
+  { name: "Daniel R.", bike: "Honda Click 125i", length: "5 days", rating: 5, span: "lg", quote: "I messaged in the morning and collected the bike that afternoon. The helmet fit, the tank was full, and my deposit was back before dinner." },
+  { name: "Marielle S.", bike: "Yamaha NMAX 155", length: "1 month", rating: 5, span: "md", quote: "I rent monthly instead of buying. When the rear brake started to squeal they swapped the bike the same day." },
+  { name: "Kenji T.", bike: "Royal Enfield Himalayan 411", length: "3 days", rating: 5, span: "sm", quote: "Rode to Tagaytay and back. I picked up a nail on the way and the roadside number answered in minutes." },
+  { name: "Paolo and Ana", bike: "Yamaha Sniper 155", length: "Weekend", rating: 4, span: "sm", quote: "Clean bike and fair price. Pickup on Saturday took a while because of the queue, but the staff were friendly about it." },
+  { name: "Chris L.", bike: "Honda CB500X", length: "1 week", rating: 5, span: "sm", quote: "Clear terms, no surprise charges at return. They walked around the bike with me and noted every scratch first." },
+];
+
+const FAQS: Faq[] = [
+  { q: "Can tourists rent a motorcycle?", a: "Yes. Bring your passport and a valid license. A foreign license is accepted for up to 90 days after arrival if it carries a motorcycle class; otherwise bring an International Driving Permit." },
+  { q: "What happens if the bike breaks down?", a: "Call the number on your contact card. We give basic roadside help within Las Piñas, Parañaque, Muntinlupa and Cavite, and swap the bike if it cannot be fixed on the spot. Punctures from road debris are your cost." },
+  { q: "Can I take the bike on a ferry?", a: "Scooters and underbones can go on roll-on ferries on most Luzon routes if you tell us your route before you rent. Big bikes stay on the main island. Ferry fares are yours." },
+  { q: "What if I return late?", a: "You get a one-hour grace period. After that it is ₱100 per hour on scooters and underbones and ₱250 per hour on big bikes, capped at one extra day. Message us if you are running behind and we will work it out." },
+  { q: "Is there a mileage limit?", a: "150 km per day on scooters and underbones, 200 km per day on big bikes. Extra kilometers are ₱5 each. Weekly and monthly rentals use the same daily allowance, added up." },
+  { q: "How do I get my deposit back?", a: "We inspect the bike with you at return. If it is in the same condition and fuel level, the full deposit goes back the same day by cash or GCash." },
+  { q: "Can I ride with a passenger?", a: "Yes, up to two people on any bike. A second helmet is ₱50 per day. The rider named on the rental must hold the license." },
+  { q: "I have never ridden a manual. Which bike should I choose?", a: "Take a scooter. Automatics are the easiest to learn, and we will happily go over the controls with you at pickup." },
+];
+
+const CONTACT = {
+  address: "Unit 1, Alabang–Zapote Road, Las Piñas City 1740",
+  phone: "+63 900 000 0000",
+  email: "hello@mdsouthmotorental.com",
+  hours: [
+    { day: "Monday to Sunday", time: "8:00 AM to 6:00 PM" },
+    { day: "After-hours returns", time: "By arrangement" },
+  ],
+};
+
+/* =====================================================================
+   4. CSS
+   ===================================================================== */
+const CSS = `
+html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
+.rb-root{
+  --rb-red:#C40306;--rb-red-deep:#8F0205;--rb-red-hi:#E8202A;
+  --rb-black:#0C0707;--rb-ink:#1B1212;--rb-paper:#F7F2F1;--rb-white:#FFFFFF;
+  --rb-line:#E2D3D2;--rb-mute:#5C4B4B;--rb-mute-dark:#D8C6C5;
+  --rb-s1:4px;--rb-s2:8px;--rb-s3:16px;--rb-s4:24px;--rb-s5:32px;--rb-s6:48px;--rb-s7:64px;--rb-s8:96px;--rb-s9:128px;
+  --rb-t12:.75rem;--rb-t14:.875rem;--rb-t16:1rem;--rb-t20:1.25rem;--rb-t28:1.75rem;
+  --rb-t40:clamp(2rem,6vw,2.5rem);--rb-t64:clamp(2.5rem,9vw,4rem);--rb-t96:clamp(2.75rem,12vw,6rem);
+  --rb-r-sm:4px;--rb-r-md:8px;--rb-r-lg:14px;
+  --rb-shadow-1:0 1px 2px rgba(12,7,7,.08);--rb-shadow-2:0 18px 40px -18px rgba(12,7,7,.45);
+  --rb-cut:24px;--rb-max:1240px;--rb-gutter:20px;--rb-ease:cubic-bezier(.22,.61,.36,1);
+  --rb-fd:var(--rb-font-display),system-ui,Arial,sans-serif;
+  --rb-fb:var(--rb-font-body),system-ui,Arial,sans-serif;
+  font-family:var(--rb-fb);font-size:var(--rb-t16);line-height:1.6;color:var(--rb-ink);background:var(--rb-white);
+  -webkit-font-smoothing:antialiased;overflow-x:clip;
+}
+.rb-root *,.rb-root *::before,.rb-root *::after{box-sizing:border-box}
+.rb-root h1,.rb-root h2,.rb-root h3,.rb-root p,.rb-root ul,.rb-root ol,.rb-root dl,.rb-root dd,.rb-root figure{margin:0;padding:0}
+.rb-root ul,.rb-root ol{list-style:none}
+.rb-root a{color:inherit;text-decoration:none}
+.rb-root button{font:inherit;color:inherit;cursor:pointer}
+.rb-root :focus-visible{outline:3px solid var(--rb-red);outline-offset:3px}
+.rb-dark :focus-visible,.rb-nav :focus-visible{outline-color:var(--rb-white)}
+.rb-skip{position:absolute;left:var(--rb-s3);top:-80px;background:var(--rb-black);color:#fff;padding:var(--rb-s2) var(--rb-s3);z-index:100;transition:top .2s var(--rb-ease)}
+.rb-skip:focus{top:var(--rb-s3)}
+.rb-wrap{width:100%;max-width:var(--rb-max);margin-inline:auto;padding-inline:var(--rb-gutter)}
+.rb-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--rb-s4)}
+.rb-sec{padding-block:var(--rb-s7)}
+.rb-paper{background:var(--rb-paper)}
+.rb-dark{background:var(--rb-black);color:var(--rb-white)}
+.rb-ic{flex:none;display:block}
+
+/* type */
+.rb-display{font-family:var(--rb-fd);font-weight:800;letter-spacing:-.035em;line-height:1}
+.rb-h2{font-family:var(--rb-fd);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-size:var(--rb-t40)}
+.rb-h3{font-family:var(--rb-fd);font-weight:700;letter-spacing:-.02em;line-height:1.2;font-size:var(--rb-t20)}
+.rb-lead{font-size:var(--rb-t20);line-height:1.5}
+.rb-small{font-size:var(--rb-t14);line-height:1.5}
+.rb-muted{color:var(--rb-mute)}
+.rb-dark .rb-muted{color:var(--rb-mute-dark)}
+
+/* section header */
+.rb-sh{max-width:680px;margin-bottom:var(--rb-s6)}
+.rb-eyebrow{display:flex;align-items:center;gap:var(--rb-s2);font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14);color:var(--rb-red);margin-bottom:var(--rb-s3)}
+.rb-dark .rb-eyebrow{color:var(--rb-white)}
+.rb-eyebrow__n{display:inline-grid;place-items:center;min-width:32px;height:24px;padding-inline:var(--rb-s2);background:var(--rb-red);color:#fff;font-size:var(--rb-t12);clip-path:polygon(0 0,100% 0,100% 60%,calc(100% - 8px) 100%,0 100%)}
+.rb-sh .rb-h2{margin-bottom:var(--rb-s3)}
+.rb-sh p{color:var(--rb-mute);font-size:var(--rb-t20);line-height:1.5}
+.rb-dark .rb-sh p{color:var(--rb-mute-dark)}
+
+/* buttons */
+.rb-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--rb-s2);min-height:48px;padding:0 var(--rb-s4);border:0;font-family:var(--rb-fd);font-weight:600;font-size:var(--rb-t14);line-height:1;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);transition:background-color .2s var(--rb-ease),color .2s var(--rb-ease),transform .2s var(--rb-ease)}
+.rb-btn:focus-visible{outline:3px solid currentColor;outline-offset:-7px}
+.rb-btn .rb-ic{transition:transform .2s var(--rb-ease)}
+.rb-btn:hover .rb-ic{transform:translateX(3px)}
+.rb-btn:active{transform:translateY(1px)}
+.rb-btn--primary{background:var(--rb-red);color:#fff}
+.rb-btn--primary:hover{background:var(--rb-red-deep)}
+.rb-btn--secondary{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.rb-btn--secondary:hover{background:var(--rb-black);color:#fff;box-shadow:none}
+.rb-dark .rb-btn--secondary:hover,.rb-hero .rb-btn--secondary:hover{background:#fff;color:var(--rb-black)}
+.rb-btn--link{padding:0;min-height:44px;clip-path:none;background:none;color:var(--rb-red);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rb-btn--link:hover{color:var(--rb-red-deep)}
+.rb-dark .rb-btn--link{color:#fff}
+.rb-nav .rb-btn--primary{background:#fff;color:var(--rb-red)}
+.rb-nav .rb-btn--primary:hover{background:var(--rb-black);color:#fff}
+
+/* logo: set in type, so it needs no image asset and stays crisp at any size */
+.rb-logo{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--lw,200px)*.02);color:#fff;line-height:1}
+.rb-logo__mark{font-family:var(--rb-fd);font-weight:800;font-size:calc(var(--lw,200px)*.13);letter-spacing:-.04em;white-space:nowrap}
+.rb-logo__sub{font-family:var(--rb-fd);font-weight:600;font-size:calc(var(--lw,200px)*.047);letter-spacing:.22em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+
+/* nav */
+.rb-nav{position:sticky;top:0;z-index:60;background:var(--rb-red);color:#fff;transition:box-shadow .25s var(--rb-ease)}
+.rb-nav__in{display:flex;align-items:center;justify-content:space-between;gap:var(--rb-s4);height:80px;transition:height .25s var(--rb-ease)}
+.rb-nav--small{box-shadow:var(--rb-shadow-2)}
+.rb-nav--small .rb-nav__in{height:60px}
+.rb-nav--small .rb-logo{--lw:150px}
+.rb-nav__links{display:none;gap:var(--rb-s4)}
+.rb-nav__links a{font-family:var(--rb-fd);font-weight:600;font-size:var(--rb-t14);padding:var(--rb-s2) 0;border-bottom:2px solid transparent;transition:border-color .2s var(--rb-ease)}
+.rb-nav__links a:hover{border-bottom-color:#fff}
+.rb-nav__cta{display:none}
+.rb-burger{display:grid;place-items:center;width:48px;height:48px;background:none;border:0;color:#fff}
+.rb-drawer{position:fixed;inset:0 0 0 auto;width:min(88vw,380px);background:var(--rb-black);color:#fff;z-index:80;padding:var(--rb-s4);display:flex;flex-direction:column;gap:var(--rb-s2);transform:translateX(100%);visibility:hidden;transition:transform .3s var(--rb-ease),visibility .3s}
+.rb-drawer--open{transform:none;visibility:visible}
+.rb-drawer__top{display:flex;justify-content:flex-end;margin-bottom:var(--rb-s3)}
+.rb-drawer a.rb-drawer__link{display:flex;align-items:center;min-height:56px;font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t20);border-bottom:1px solid rgba(255,255,255,.18)}
+.rb-drawer .rb-btn{margin-top:var(--rb-s4)}
+.rb-scrim{position:fixed;inset:0;background:rgba(12,7,7,.6);z-index:70;opacity:0;visibility:hidden;transition:opacity .3s var(--rb-ease),visibility .3s}
+.rb-scrim--open{opacity:1;visibility:visible}
+
+/* hero */
+.rb-hero{position:relative;background:var(--rb-black);color:#fff;overflow:hidden;
+  clip-path:polygon(0 0,100% 0,100% 100%,calc(var(--rb-gutter) + 96px) 100%,calc(var(--rb-gutter) + 80px) calc(100% - 16px),calc(var(--rb-gutter) + 64px) 100%,0 100%)}
+.rb-hero__copy{position:relative;z-index:2;padding-top:var(--rb-s7);padding-bottom:var(--rb-s5)}
+.rb-hero__kicker{display:flex;align-items:center;gap:var(--rb-s2);font-family:var(--rb-fd);font-weight:600;font-size:var(--rb-t14);margin-bottom:var(--rb-s4)}
+.rb-hero__kicker i{display:block;width:14px;height:14px;background:var(--rb-red-hi);clip-path:polygon(0 0,50% 45%,100% 0,100% 55%,50% 100%,0 55%)}
+.rb-hero h1{font-size:var(--rb-t96);max-width:9.5em;margin-bottom:var(--rb-s4)}
+.rb-hero__copy p{max-width:34em;font-size:var(--rb-t20);line-height:1.5;color:var(--rb-mute-dark);margin-bottom:var(--rb-s5)}
+.rb-actions{display:flex;flex-wrap:wrap;gap:var(--rb-s3);align-items:center}
+.rb-hero__media{position:relative;z-index:1;margin:var(--rb-s5) calc(var(--rb-gutter)*-1) 0;aspect-ratio:4/3;overflow:hidden}
+.rb-hero__media .rb-photo{position:absolute;inset:0;aspect-ratio:auto}
+.rb-hero__par{position:absolute;inset:-8% 0;transform:translate3d(0,var(--rb-py,0px),0);will-change:transform}
+.rb-hero__tag{position:absolute;left:var(--rb-gutter);bottom:var(--rb-s4);z-index:3;background:var(--rb-red);color:#fff;padding:var(--rb-s3) var(--rb-s4);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.rb-hero__tag b{display:block;font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t28);letter-spacing:-.03em;line-height:1}
+.rb-hero__tag span{font-size:var(--rb-t12)}
+.rb-trust{position:relative;z-index:3;background:var(--rb-black);border-top:1px solid rgba(255,255,255,.16);padding-block:var(--rb-s5) var(--rb-s7)}
+.rb-trust__row{display:grid;grid-template-columns:1fr 1fr;gap:var(--rb-s4)}
+.rb-trust__item{display:flex;flex-direction:column;gap:var(--rb-s2)}
+.rb-trust__item .rb-ic{color:var(--rb-red-hi)}
+.rb-trust__item b{font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14);line-height:1.3}
+.rb-trust__item span{font-size:var(--rb-t12);color:var(--rb-mute-dark);line-height:1.4}
+
+/* image treatment: one tint, one cut corner, one aspect ratio */
+.rb-photo{position:relative;overflow:hidden;aspect-ratio:var(--ar,4/3);background:var(--rb-ink);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
+.rb-photo img{object-fit:cover;filter:grayscale(.35) contrast(1.05);transition:transform .4s var(--rb-ease)}
+.rb-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(196,3,6,.16),rgba(12,7,7,.28));mix-blend-mode:multiply;pointer-events:none}
+.rb-hero__media .rb-photo{clip-path:none}
+.rb-hero__media::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,var(--rb-black) 0,transparent 30%);pointer-events:none}
+
+/* fleet */
+.rb-chips{display:flex;flex-wrap:wrap;gap:var(--rb-s2);margin-bottom:var(--rb-s5)}
+.rb-chip{min-height:44px;padding:0 var(--rb-s3);background:transparent;border:2px solid var(--rb-ink);font-family:var(--rb-fd);font-weight:600;font-size:var(--rb-t14);transition:background-color .2s var(--rb-ease),color .2s var(--rb-ease),border-color .2s var(--rb-ease)}
+.rb-chip:hover{border-color:var(--rb-red);color:var(--rb-red)}
+.rb-chip[aria-pressed="true"]{background:var(--rb-red);border-color:var(--rb-red);color:#fff}
+.rb-strip{display:flex;align-items:flex-start;gap:var(--rb-s4);overflow-x:auto;scroll-snap-type:x proximity;padding:var(--rb-s2) var(--rb-gutter) var(--rb-s4);margin-inline:calc(var(--rb-gutter)*-1);scrollbar-color:var(--rb-red) var(--rb-line)}
+.rb-card{flex:0 0 min(82vw,320px);scroll-snap-align:start;background:#fff;border:1px solid var(--rb-line);border-radius:var(--rb-r-sm);box-shadow:var(--rb-shadow-1);transition:transform .25s var(--rb-ease),box-shadow .25s var(--rb-ease),border-color .25s var(--rb-ease)}
+.rb-card--big{flex-basis:min(88vw,420px)}
+.rb-card:hover{transform:translateY(-6px);box-shadow:var(--rb-shadow-2);border-color:var(--rb-red)}
+.rb-card:hover .rb-photo img{transform:scale(1.06)}
+.rb-card__media{position:relative;padding:var(--rb-s2) var(--rb-s2) 0}
+.rb-rate{position:absolute;left:var(--rb-s3);bottom:var(--rb-s3);z-index:3;background:var(--rb-red);color:#fff;padding:var(--rb-s2) var(--rb-s3);font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t20);letter-spacing:-.02em;line-height:1;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.rb-rate small{font-weight:600;font-size:var(--rb-t12);letter-spacing:0}
+.rb-card__body{padding:var(--rb-s3) var(--rb-s3) var(--rb-s3)}
+.rb-card__cat{font-size:var(--rb-t12);color:var(--rb-red);font-weight:700;margin-bottom:var(--rb-s1)}
+.rb-card__body .rb-h3{margin-bottom:var(--rb-s3)}
+.rb-specs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:var(--rb-s4);padding-block:var(--rb-s2);margin-bottom:var(--rb-s3);border-block:1px dashed var(--rb-line)}
+.rb-specs dt{font-size:var(--rb-t12);color:var(--rb-mute)}
+.rb-specs dd{font-weight:700;font-size:var(--rb-t14)}
+.rb-card__desc{font-size:var(--rb-t14);color:var(--rb-mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:var(--rb-s3);min-height:3em}
+.rb-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--rb-ease)}
+.rb-more--open{grid-template-rows:1fr}
+.rb-more>div{overflow:hidden}
+.rb-more ul{display:grid;gap:var(--rb-s2);padding-bottom:var(--rb-s3);font-size:var(--rb-t14)}
+.rb-more li{display:flex;gap:var(--rb-s2);align-items:flex-start}
+.rb-more li .rb-ic{color:var(--rb-red);margin-top:2px}
+.rb-card__actions{display:flex;flex-wrap:wrap;gap:var(--rb-s2) var(--rb-s3);align-items:center}
+.rb-card__actions .rb-btn--secondary{min-height:44px;padding-inline:var(--rb-s3)}
+.rb-note{margin-top:var(--rb-s3)}
+
+/* rates */
+.rb-rates{align-items:start}
+.rb-receipt{grid-column:1/-1;position:relative;background:#fff;border:1px solid var(--rb-line);padding:var(--rb-s5) var(--rb-s4);margin-bottom:var(--rb-s3);box-shadow:var(--rb-shadow-2)}
+.rb-receipt::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-10px;height:10px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/20px 10px,linear-gradient(225deg,#fff 50%,transparent 50%) 0 0/20px 10px;filter:drop-shadow(0 1px 0 var(--rb-line))}
+.rb-receipt__head{display:flex;justify-content:space-between;gap:var(--rb-s3);align-items:flex-start;padding-bottom:var(--rb-s3);border-bottom:2px solid var(--rb-ink);margin-bottom:var(--rb-s3)}
+.rb-receipt__head b{font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t20);letter-spacing:-.02em;line-height:1.2;display:block}
+.rb-receipt__row{padding-block:var(--rb-s3);border-bottom:1px dashed var(--rb-line)}
+.rb-receipt__row h3{display:flex;justify-content:space-between;align-items:baseline;gap:var(--rb-s3);margin-bottom:var(--rb-s2)}
+.rb-receipt__row h3 span{font-family:var(--rb-fb);font-weight:400;font-size:var(--rb-t14);color:var(--rb-mute);letter-spacing:0}
+.rb-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--rb-s3);margin-bottom:var(--rb-s2)}
+.rb-prices dt{font-size:var(--rb-t12);color:var(--rb-mute)}
+.rb-prices dd{font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t20);letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.rb-prices dd small{display:block;font-family:var(--rb-fb);font-weight:700;font-size:var(--rb-t12);letter-spacing:0;color:var(--rb-red)}
+.rb-receipt__dep{font-size:var(--rb-t14)}
+.rb-receipt__foot{margin-top:var(--rb-s4);display:flex;flex-direction:column;gap:var(--rb-s3)}
+.rb-barcode{height:40px;background:repeating-linear-gradient(90deg,var(--rb-ink) 0 2px,transparent 2px 5px,var(--rb-ink) 5px 6px,transparent 6px 10px,var(--rb-ink) 10px 13px,transparent 13px 16px)}
+.rb-rates__side{grid-column:1/-1;display:grid;gap:var(--rb-s4);align-content:start}
+.rb-policy{grid-column:1/-1}
+.rb-incl{background:var(--rb-black);color:#fff;padding:var(--rb-s5) var(--rb-s4);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
+.rb-incl h3,.rb-addons h3,.rb-policy h3{margin-bottom:var(--rb-s3)}
+.rb-incl li{display:flex;gap:var(--rb-s3);align-items:flex-start;padding-block:var(--rb-s2);font-size:var(--rb-t14);border-bottom:1px solid rgba(255,255,255,.14)}
+.rb-incl li .rb-ic{color:var(--rb-red-hi);margin-top:1px}
+.rb-addons li{display:flex;justify-content:space-between;gap:var(--rb-s3);padding-block:var(--rb-s2);border-bottom:1px dashed var(--rb-line);font-size:var(--rb-t14)}
+.rb-addons li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-policy dl{display:grid;gap:var(--rb-s3)}
+.rb-policy dt{font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14)}
+.rb-policy dd{font-size:var(--rb-t14);color:var(--rb-mute)}
+
+/* requirements ticket */
+.rb-ticket{display:grid;grid-template-columns:1fr;background:var(--rb-black);color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
+.rb-ticket__stub{background:var(--rb-red);padding:var(--rb-s5) var(--rb-s4);display:flex;flex-direction:column;gap:var(--rb-s3);justify-content:space-between;border-bottom:2px dashed rgba(255,255,255,.7)}
+.rb-ticket__stub .rb-display{font-size:var(--rb-t28)}
+.rb-ticket__list{padding:var(--rb-s4);display:grid;gap:0}
+.rb-req{display:grid;grid-template-columns:auto 1fr;gap:var(--rb-s3);padding-block:var(--rb-s3);border-bottom:1px solid rgba(255,255,255,.14)}
+.rb-req:last-child{border-bottom:0}
+.rb-req__n{display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--rb-red-hi);font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t14)}
+.rb-req h3{margin-bottom:var(--rb-s1)}
+.rb-req p{font-size:var(--rb-t14);color:var(--rb-mute-dark)}
+.rb-req__lead{grid-column:1/-1}
+
+/* why us */
+.rb-why{align-items:stretch}
+.rb-why__hero{grid-column:1/-1;position:relative;background:var(--rb-red);color:#fff;padding:var(--rb-s5) var(--rb-s4);min-height:320px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
+.rb-why__hero .rb-photo{position:absolute;inset:0;aspect-ratio:auto;clip-path:none;opacity:.35}
+.rb-why__hero>*:not(.rb-photo){position:relative;z-index:2}
+.rb-why__hero .rb-display{font-size:var(--rb-t64);margin-bottom:var(--rb-s3)}
+.rb-why__list{grid-column:1/-1;display:grid;gap:var(--rb-s5)}
+.rb-why__item{border-top:2px solid var(--rb-ink);padding-top:var(--rb-s3)}
+.rb-why__item .rb-ic{color:var(--rb-red);margin-bottom:var(--rb-s3)}
+.rb-why__item .rb-h3{margin-bottom:var(--rb-s2)}
+.rb-why__item p{color:var(--rb-mute);font-size:var(--rb-t14)}
+
+/* how it works */
+.rb-steps{position:relative}
+.rb-track{position:absolute;left:27px;top:28px;bottom:28px;width:4px;background:var(--rb-line)}
+.rb-track i{position:absolute;inset:0;background:var(--rb-red);transform:scaleY(var(--p,0));transform-origin:top}
+.rb-steps ol{display:grid;gap:var(--rb-s6)}
+.rb-step{position:relative;padding-left:80px;min-height:56px}
+.rb-step__node{position:absolute;left:0;top:0;display:grid;place-items:center;width:56px;height:56px;background:var(--rb-ink);color:#fff;transition:background-color .3s var(--rb-ease);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.rb-step--on .rb-step__node{background:var(--rb-red)}
+.rb-step h3{margin-bottom:var(--rb-s1)}
+.rb-step p{color:var(--rb-mute);font-size:var(--rb-t14);max-width:30em}
+.rb-step__n{font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t12);color:var(--rb-red)}
+
+/* about */
+.rb-about{align-items:center}
+.rb-about__img{grid-column:1/-1;--ar:5/4}
+.rb-about__txt{grid-column:1/-1}
+.rb-about__txt p{margin-bottom:var(--rb-s3);color:var(--rb-mute-dark)}
+.rb-mission{margin-top:var(--rb-s4);padding-left:var(--rb-s4);border-left:4px solid var(--rb-red)}
+.rb-mission b{display:block;font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t20);line-height:1.3;color:#fff;margin-bottom:var(--rb-s2)}
+.rb-stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--rb-s5) var(--rb-s4);margin-top:var(--rb-s7);padding-top:var(--rb-s5);border-top:1px solid rgba(255,255,255,.2)}
+.rb-stat b{display:block;font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t64);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.rb-stat span{font-size:var(--rb-t14);color:var(--rb-mute-dark)}
+
+/* testimonials */
+.rb-reviews{align-items:stretch}
+.rb-review{grid-column:1/-1;display:flex;flex-direction:column;justify-content:space-between;gap:var(--rb-s4);padding:var(--rb-s4);background:#fff;border:1px solid var(--rb-line);border-radius:var(--rb-r-sm)}
+.rb-review--lg{background:var(--rb-red);color:#fff;border-color:var(--rb-red);padding:var(--rb-s5) var(--rb-s4)}
+.rb-review--lg blockquote{font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t28);letter-spacing:-.025em;line-height:1.2}
+.rb-review blockquote{margin:0;font-size:var(--rb-t16)}
+.rb-stars{display:flex;gap:2px;color:var(--rb-red)}
+.rb-review--lg .rb-stars{color:#fff}
+.rb-stars .rb-off{opacity:.25}
+.rb-review footer b{display:block;font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14)}
+.rb-review footer span{font-size:var(--rb-t12);color:var(--rb-mute)}
+.rb-review--lg footer span{color:var(--rb-mute-dark);color:#fff}
+
+/* faq */
+.rb-faq{align-items:start}
+.rb-faq__side,.rb-faq__list{grid-column:1/-1}
+.rb-acc{border-top:2px solid var(--rb-ink)}
+.rb-acc:last-child{border-bottom:2px solid var(--rb-ink)}
+.rb-acc__btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:var(--rb-s3);min-height:64px;padding:var(--rb-s3) 0;background:none;border:0;text-align:left;font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t16);letter-spacing:-.01em;line-height:1.3}
+.rb-acc__btn:hover{color:var(--rb-red)}
+.rb-acc__btn .rb-ic{color:var(--rb-red);transition:transform .25s var(--rb-ease)}
+.rb-acc__btn[aria-expanded="true"] .rb-ic{transform:rotate(45deg)}
+.rb-acc__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--rb-ease)}
+.rb-acc__panel--open{grid-template-rows:1fr}
+.rb-acc__panel>div{overflow:hidden}
+.rb-acc__panel p{padding-bottom:var(--rb-s4);color:var(--rb-mute);max-width:40em}
+
+/* contact */
+.rb-contact{align-items:start}
+.rb-contact__info,.rb-form{grid-column:1/-1}
+.rb-info{display:grid;gap:var(--rb-s4);margin-bottom:var(--rb-s5)}
+.rb-info li{display:flex;gap:var(--rb-s3);align-items:flex-start}
+.rb-info .rb-ic{color:var(--rb-red-hi);margin-top:2px}
+.rb-info b{display:block;font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14)}
+.rb-info a:hover{text-decoration:underline;text-underline-offset:4px}
+.rb-map{position:relative;z-index:0;isolation:isolate;aspect-ratio:16/10;overflow:hidden;background:var(--rb-ink);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
+.rb-map__canvas{position:absolute;inset:0;width:100%;height:100%;background:var(--rb-ink);font-family:var(--rb-fb)}
+.rb-map__loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--rb-mute-dark);font-size:var(--rb-t14);
+  background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/32px 32px,var(--rb-ink)}
+.rb-map .leaflet-tile-pane{filter:grayscale(.4) contrast(1.02)}
+.rb-map .leaflet-bar{border:0;border-radius:0;box-shadow:var(--rb-shadow-2)}
+.rb-map .leaflet-bar a{background:#fff;color:var(--rb-ink);border:0;border-bottom:1px solid var(--rb-line);border-radius:0}
+.rb-map .leaflet-bar a:last-child{border-bottom:0}
+.rb-map .leaflet-bar a:hover{background:var(--rb-red);color:#fff}
+.rb-map .leaflet-control-attribution{background:rgba(255,255,255,.86);color:var(--rb-ink);font-size:11px}
+.rb-map .leaflet-control-attribution a{color:var(--rb-red-deep);text-decoration:underline}
+.rb-map .leaflet-popup-content-wrapper{background:var(--rb-black);color:#fff;border-radius:var(--rb-r-sm);box-shadow:var(--rb-shadow-2)}
+.rb-map .leaflet-popup-content{margin:var(--rb-s3) var(--rb-s4);font-family:var(--rb-fb);font-size:var(--rb-t14);line-height:1.5}
+.rb-map .leaflet-popup-tip{background:var(--rb-black)}
+.rb-map .leaflet-container a.leaflet-popup-close-button{color:var(--rb-mute-dark)}
+.rb-map .leaflet-container a.leaflet-popup-close-button:hover{color:#fff}
+.rb-pin{background:none;border:0}
+.rb-map :focus-visible{outline:3px solid var(--rb-red-hi);outline-offset:2px}
+.rb-socials{display:flex;gap:var(--rb-s2);margin-top:var(--rb-s4)}
+.rb-socials a{display:grid;place-items:center;width:44px;height:44px;box-shadow:inset 0 0 0 2px currentColor;transition:background-color .2s var(--rb-ease),color .2s var(--rb-ease)}
+.rb-socials a:hover{background:#fff;color:var(--rb-black)}
+.rb-form{background:#fff;color:var(--rb-ink);padding:var(--rb-s5) var(--rb-s4);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
+.rb-form .rb-h3{margin-bottom:var(--rb-s4)}
+.rb-fields{display:grid;grid-template-columns:1fr;gap:var(--rb-s3);margin-bottom:var(--rb-s4)}
+.rb-field label{display:block;font-weight:700;font-size:var(--rb-t14);margin-bottom:var(--rb-s1)}
+.rb-field input,.rb-field select,.rb-field textarea{width:100%;min-height:48px;padding:var(--rb-s2) var(--rb-s3);font:inherit;color:var(--rb-ink);background:var(--rb-paper);border:2px solid var(--rb-line);border-radius:var(--rb-r-sm);transition:border-color .2s var(--rb-ease)}
+.rb-field textarea{min-height:128px;resize:vertical}
+.rb-field input:hover,.rb-field select:hover,.rb-field textarea:hover{border-color:var(--rb-mute)}
+.rb-field input:focus-visible,.rb-field select:focus-visible,.rb-field textarea:focus-visible{outline:3px solid var(--rb-red);outline-offset:0;border-color:var(--rb-red)}
+.rb-field--full{grid-column:1/-1}
+
+/* footer */
+.rb-footer{background:var(--rb-black);color:#fff;padding-block:var(--rb-s7) var(--rb-s5)}
+.rb-footer__grid{display:grid;grid-template-columns:1fr;gap:var(--rb-s6)}
+.rb-footer h3{font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14);margin-bottom:var(--rb-s3)}
+.rb-footer li{margin-bottom:var(--rb-s1)}
+.rb-footer li a{display:inline-flex;align-items:center;min-height:36px;font-size:var(--rb-t14);color:var(--rb-mute-dark)}
+.rb-footer li a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.rb-footer p{font-size:var(--rb-t14);color:var(--rb-mute-dark);max-width:26em;margin-top:var(--rb-s3)}
+.rb-copy{margin-top:var(--rb-s7);padding-top:var(--rb-s4);border-top:1px solid rgba(255,255,255,.16);font-size:var(--rb-t12);color:var(--rb-mute-dark)}
+
+/* reveal */
+.rb-js .rb-rv{opacity:0;transform:translateY(16px);transition:opacity .4s var(--rb-ease) calc(var(--d,0)*70ms),transform .4s var(--rb-ease) calc(var(--d,0)*70ms)}
+.rb-js .rb-rv.rb-in{opacity:1;transform:none}
+
+/* tablet */
+@media (min-width:768px){
+  .rb-root{--rb-gutter:32px}
+  .rb-trust__row{grid-template-columns:repeat(4,1fr)}
+  .rb-fields{grid-template-columns:1fr 1fr}
+  .rb-why__list{grid-template-columns:1fr 1fr;column-gap:var(--rb-s5)}
+  .rb-why__item:nth-child(even){margin-top:var(--rb-s6)}
+  .rb-stats{grid-template-columns:repeat(4,1fr)}
+  .rb-review--lg{grid-column:span 7}
+  .rb-review--md{grid-column:span 5}
+  .rb-review--sm{grid-column:span 4}
+  .rb-footer__grid{grid-template-columns:1.4fr 1fr 1.2fr}
+  .rb-ticket{grid-template-columns:260px 1fr}
+  .rb-ticket__stub{border-bottom:0;border-right:2px dashed rgba(255,255,255,.7)}
+  .rb-ticket__list{grid-template-columns:1fr 1fr;column-gap:var(--rb-s5);padding:var(--rb-s5)}
+}
+
+/* desktop */
+@media (min-width:1024px){
+  .rb-sec{padding-block:var(--rb-s8)}
+  .rb-nav__links{display:flex}
+  .rb-nav__cta{display:inline-flex}
+  .rb-burger,.rb-drawer,.rb-scrim{display:none}
+  .rb-hero__copy{padding-top:var(--rb-s8);padding-bottom:var(--rb-s6);min-height:640px}
+  .rb-hero h1{max-width:8em}
+  .rb-hero__media{position:absolute;top:0;right:0;bottom:0;width:56%;margin:0;aspect-ratio:auto}
+  .rb-hero__media::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,var(--rb-black) 0,rgba(12,7,7,.55) 35%,transparent 70%);pointer-events:none}
+  .rb-hero__tag{left:auto;right:var(--rb-s6);bottom:var(--rb-s6)}
+  .rb-trust__row{gap:var(--rb-s6)}
+  .rb-strip{margin-inline:0;padding-inline:0;padding-right:var(--rb-gutter)}
+  .rb-card{flex-basis:340px}
+  .rb-card--big{flex-basis:460px}
+  .rb-receipt{grid-column:1/8;margin-bottom:0;padding:var(--rb-s6)}
+  .rb-rates__side{grid-column:8/-1}
+  .rb-policy{grid-column:1/8;margin-top:var(--rb-s5)}
+  .rb-why__hero{grid-column:1/6;min-height:520px;padding:var(--rb-s6)}
+  .rb-why__list{grid-column:7/-1;align-content:start}
+  .rb-steps ol{grid-template-columns:repeat(4,1fr);gap:var(--rb-s5)}
+  .rb-track{left:28px;right:28px;top:28px;bottom:auto;width:auto;height:4px}
+  .rb-track i{transform:scaleX(var(--p,0));transform-origin:left}
+  .rb-step{padding:80px 0 0}
+  .rb-about__img{grid-column:1/6;--ar:4/5}
+  .rb-about__txt{grid-column:7/-1}
+  .rb-faq__side{grid-column:1/5;position:sticky;top:112px}
+  .rb-faq__list{grid-column:6/-1}
+  .rb-contact__info{grid-column:1/6}
+  .rb-form{grid-column:7/-1;padding:var(--rb-s6)}
+  .rb-footer__grid{gap:var(--rb-s8)}
+}
+
+/* mobile hero: the photo sits behind the copy instead of below it */
+@media (max-width:1023px){
+  .rb-hero__top{position:relative}
+  .rb-hero__media{position:absolute;inset:0;margin:0;aspect-ratio:auto}
+  .rb-hero__media::after{background:linear-gradient(180deg,rgba(12,7,7,.82) 0%,rgba(12,7,7,.55) 40%,rgba(12,7,7,.88) 100%)}
+  .rb-hero__copy{padding-bottom:var(--rb-s9)}
+}
+
+@media (min-width:1440px){
+  .rb-root{--rb-max:1320px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html:has(.rb-root){scroll-behavior:auto}
+  .rb-root *,.rb-root *::before,.rb-root *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  .rb-js .rb-rv{opacity:1;transform:none}
+  .rb-hero__par{transform:none}
+  .rb-card:hover{transform:none}
+}
+`;
+
+/* =====================================================================
+   5. HOOKS
+   ===================================================================== */
+const prefersReducedMotion = (): boolean =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** True once the element has entered the viewport. */
+function useInView<T extends HTMLElement>(ref: RefObject<T | null>): boolean {
+  const [seen, setSeen] = useState<boolean>(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      el.classList.add("rb-in");
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -6% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return seen;
+}
+
+/** True once the page has scrolled past `limit` px. */
+function useScrolled(limit: number): boolean {
+  const [scrolled, setScrolled] = useState<boolean>(false);
+  useEffect(() => {
+    const onScroll = (): void => setScrolled(window.scrollY > limit);
+    const raf = window.requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [limit]);
+  return scrolled;
+}
+
+/** 0 to 1 as the element scrolls through the viewport. */
+function useScrollProgress<T extends HTMLElement>(ref: RefObject<T | null>): number {
+  const [p, setP] = useState<number>(0);
+  useEffect(() => {
+    let raf = 0;
+    const update = (): void => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const value = (window.innerHeight * 0.8 - r.top) / r.height;
+      setP(Math.min(1, Math.max(0, value)));
+    };
+    const onScroll = (): void => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    raf = window.requestAnimationFrame(update);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ref]);
+  return p;
+}
+
+/** Counts from 0 to `target` once `active` turns true. */
+function useCountUp(target: number, active: boolean, ms = 1400): number {
+  const [value, setValue] = useState<number>(0);
+  useEffect(() => {
+    if (!active) return;
+    const duration = prefersReducedMotion() ? 1 : ms;
+    let raf = 0;
+    let start = 0;
+    const tick = (now: number): void => {
+      if (!start) start = now;
+      const t = Math.min(1, (now - start) / duration);
+      setValue(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [active, target, ms]);
+  return value;
+}
+
+/* =====================================================================
+   6. ICONS (one stroke weight, one 24px grid)
+   ===================================================================== */
+const ICON_PATHS: Record<IconName, ReactNode> = {
+  helmet: (<><path d="M3 14c0-5 4-9 9-9s9 4 9 9v3H9a6 6 0 0 1-6-3Z" /><path d="M11 14h10" /></>),
+  key: (<><circle cx="7.5" cy="15.5" r="3.5" /><path d="M10 13 20 3M16 7l3 3M13 10l2 2" /></>),
+  fuel: (<><path d="M5 21V4h9v17M3 21h13M14 9h3l2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3M8 8h3" /></>),
+  license: (<><rect x="3" y="5" width="18" height="14" /><circle cx="9" cy="11" r="2" /><path d="M6 16c.6-2 5.400-2 6 0M15 10h3M15 14h3" /></>),
+  calendar: (<><rect x="3" y="5" width="18" height="16" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
+  pin: (<><path d="M12 21s7-6 7-11.500A7 7 0 0 0 5 9.500C5 15 12 21 12 21Z" /><circle cx="12" cy="9.500" r="2.500" /></>),
+  wrench: (<path d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z" />),
+  shield: (<><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6Z" /><path d="m9 12 2 2 4-4" /></>),
+  phone: (<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />),
+  mail: (<><rect x="3" y="5" width="18" height="14" /><path d="m3 7 9 6 9-6" /></>),
+  clock: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
+  check: (<path d="m5 12.500 4.500 4.500L19 7.500" />),
+  star: (<path d="m12 3 2.800 5.800 6.200.9-4.500 4.400 1.100 6.200L12 17.300l-5.600 3 1.100-6.200L3 9.700l6.200-.9Z" fill="currentColor" />),
+  arrow: (<path d="M4 12h15M13 6l6 6-6 6" />),
+  menu: (<path d="M3 7h18M3 12h18M3 17h18" />),
+  close: (<path d="M5 5l14 14M19 5 5 19" />),
+  facebook: (<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8Z" />),
+  instagram: (<><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.500" /><path d="M17 7h.01" /></>),
+  plus: (<path d="M12 5v14M5 12h14" />),
+};
+
+function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+  return (
+    <svg className="rb-ic" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={1.75} strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" focusable="false">
+      {ICON_PATHS[name]}
+    </svg>
+  );
+}
+
+/* =====================================================================
+   7. UI PRIMITIVES
+   ===================================================================== */
+const peso = (n: number): string => `₱${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+
+function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref);
+  return (
+    <div ref={ref} className={`rb-rv ${seen ? "rb-in" : ""} ${className}`.trim()} style={{ "--d": delay } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+
+interface ButtonProps {
+  children: ReactNode;
+  variant?: "primary" | "secondary" | "link";
+  href?: string;
+  onClick?: () => void;
+  expanded?: boolean;
+  controls?: string;
+  arrow?: boolean;
+}
+function Button({ children, variant = "primary", href, onClick, expanded, controls, arrow = false }: ButtonProps) {
+  const cls = `rb-btn rb-btn--${variant}`;
+  const inner = (<>{children}{arrow ? <Icon name="arrow" size={18} /> : null}</>);
+  if (href) return <a className={cls} href={href}>{inner}</a>;
+  return (
+    <button type="button" className={cls} onClick={onClick} aria-expanded={expanded} aria-controls={controls}>
+      {inner}
+    </button>
+  );
+}
+
+function Photo({ src, alt, sizes, preload = false, ratio, className = "" }:
+  { src: string; alt: string; sizes: string; preload?: boolean; ratio?: string; className?: string }) {
+  const style = ratio ? ({ "--ar": ratio } as CSSProperties) : undefined;
+  return (
+    <div className={`rb-photo ${className}`.trim()} style={style}>
+      <Image src={src} alt={alt} fill sizes={sizes} preload={preload} loading={preload ? undefined : "lazy"} />
+    </div>
+  );
+}
+
+function SectionHeader({ num, label, title, intro }: { num: string; label: string; title: string; intro?: string }) {
+  return (
+    <Reveal className="rb-sh">
+      <p className="rb-eyebrow"><span className="rb-eyebrow__n">{num}</span>{label}</p>
+      <h2 className="rb-h2">{title}</h2>
+      {intro ? <p>{intro}</p> : null}
+    </Reveal>
+  );
+}
+
+function Logo({ width }: { width: number }) {
+  return (
+    <span className="rb-logo" style={{ "--lw": `${width}px` } as CSSProperties}>
+      <span className="rb-logo__mark">M&amp;D South</span>
+      <span className="rb-logo__sub">Motorcycle Rental</span>
+    </span>
+  );
+}
+
+function Counter({ stat }: { stat: Stat }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref);
+  const v = useCountUp(stat.value, seen);
+  const text = stat.decimals ? v.toFixed(stat.decimals) : peso(Math.round(v)).replace("₱", "");
+  return (
+    <div className="rb-stat" ref={ref}>
+      <b>{text}{stat.suffix}</b>
+      <span>{stat.label}</span>
+    </div>
+  );
+}
+
+/* =====================================================================
+   8. SECTIONS
+   ===================================================================== */
+function Navbar() {
+  const scrolled = useScrolled(24);
+  const [open, setOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent): void => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <header className={`rb-nav ${scrolled ? "rb-nav--small" : ""}`}>
+      <div className="rb-wrap rb-nav__in">
+        <a href="#home" aria-label="M&D South MotoRental, home"><Logo width={200} /></a>
+        <nav aria-label="Main">
+          <ul className="rb-nav__links">
+            {NAV.map((n) => (<li key={n.href}><a href={n.href}>{n.label}</a></li>))}
+          </ul>
+        </nav>
+        <div className="rb-nav__cta"><Button href="#contact">Contact Us</Button></div>
+        <button type="button" className="rb-burger" aria-label="Open menu" aria-expanded={open} aria-controls="rb-drawer" onClick={() => setOpen(true)}>
+          <Icon name="menu" />
+        </button>
+      </div>
+      <div className={`rb-scrim ${open ? "rb-scrim--open" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
+      <div id="rb-drawer" className={`rb-drawer ${open ? "rb-drawer--open" : ""}`} role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="rb-drawer__top">
+          <button type="button" className="rb-burger" aria-label="Close menu" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+            <Icon name="close" />
+          </button>
+        </div>
+        {NAV.map((n) => (
+          <a key={n.href} className="rb-drawer__link" href={n.href} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>{n.label}</a>
+        ))}
+        <a className="rb-btn rb-btn--primary" href="#contact" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>Contact Us</a>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  const mediaRef = useRef<HTMLDivElement>(null);
+  const parRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let raf = 0;
+    const update = (): void => {
+      raf = 0;
+      const media = mediaRef.current;
+      const par = parRef.current;
+      if (!media || !par) return;
+      const y = Math.min(window.scrollY, media.offsetHeight + 200);
+      par.style.setProperty("--rb-py", `${(y * 0.08).toFixed(1)}px`);
+    };
+    const onScroll = (): void => { if (!raf) raf = window.requestAnimationFrame(update); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  return (
+    <section id="home" className="rb-hero" aria-labelledby="rb-hero-title">
+      <div className="rb-hero__top">
+        <div className="rb-hero__media" ref={mediaRef}>
+          <div className="rb-hero__par" ref={parRef}>
+            <Photo src={IMAGES.hero} alt="A rental motorcycle parked on an open road beside the water, ready for pickup" sizes="(min-width:1024px) 56vw, 100vw" preload ratio="16/9" />
+          </div>
+          <div className="rb-hero__tag"><b>₱500</b><span>per day, helmet included</span></div>
+        </div>
+        <div className="rb-wrap rb-hero__copy">
+          <p className="rb-hero__kicker"><i aria-hidden="true" />Motorbike rental in Las Piñas City</p>
+          <h1 id="rb-hero-title" className="rb-display">Motorbikes for rent in Las Piñas.</h1>
+          <p>Scooters, underbones and big bikes by the day, week or month. Helmet included, deposit refunded at return, pickup from 8 AM.</p>
+          <div className="rb-actions">
+            <Button href="#fleet" arrow>View Our Motorcycles</Button>
+            <Button href="#rates" variant="secondary">Rates &amp; Requirements</Button>
+          </div>
+        </div>
+      </div>
+      <div className="rb-trust">
+        <div className="rb-wrap">
+          <ul className="rb-trust__row">
+            {TRUST.map((t) => (
+              <li key={t.title} className="rb-trust__item">
+                <Icon name={t.icon} size={28} />
+                <b>{t.title}</b>
+                <span>{t.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Fleet() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const list = MOTORCYCLES.filter((m) => filter === "all" || m.category === filter);
+  return (
+    <section id="fleet" className="rb-sec rb-paper" aria-labelledby="rb-fleet-title">
+      <div className="rb-wrap">
+        <SectionHeader num="01" label="Our Motorcycles" title="Pick the bike that fits your trip."
+          intro="Every bike below is available to rent by the day, week or month. Rates are per day." />
+        <h3 id="rb-fleet-title" className="rb-small rb-muted" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Fleet</h3>
+        <div className="rb-chips" role="group" aria-label="Filter by category">
+          {FILTERS.map((f) => (
+            <button key={f.id} type="button" className="rb-chip" aria-pressed={filter === f.id} onClick={() => { setFilter(f.id); setOpenId(null); }}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="rb-strip" role="region" aria-label="Motorcycle list, scroll sideways" tabIndex={0}>
+          {list.map((b) => {
+            const open = openId === b.id;
+            return (
+              <article key={b.id} className={`rb-card ${b.category === "big" ? "rb-card--big" : ""}`}>
+                <div className="rb-card__media">
+                  <Photo src={b.img} alt={b.alt} sizes="(min-width:1024px) 460px, 88vw" />
+                  <p className="rb-rate">{peso(b.rate)} <small>/ day</small></p>
+                </div>
+                <div className="rb-card__body">
+                  <p className="rb-card__cat">{CATEGORY_LABEL[b.category]}</p>
+                  <h3 className="rb-h3">{b.name}</h3>
+                  <dl className="rb-specs">
+                    <div><dt>Engine</dt><dd>{b.cc} cc</dd></div>
+                    <div><dt>Gearbox</dt><dd>{b.transmission}</dd></div>
+                    <div><dt>Fuel</dt><dd>{b.fuel}</dd></div>
+                  </dl>
+                  <p className="rb-card__desc">{b.desc}</p>
+                  <div className={`rb-more ${open ? "rb-more--open" : ""}`} id={`rb-more-${b.id}`}>
+                    <div>
+                      <ul>
+                        {b.details.map((d) => (<li key={d}><Icon name="check" size={18} />{d}</li>))}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="rb-card__actions">
+                    <Button variant="secondary" expanded={open} controls={`rb-more-${b.id}`} onClick={() => setOpenId(open ? null : b.id)}>
+                      {open ? "Hide Details" : "View Details"}
+                    </Button>
+                    <Button variant="link" href="#contact">Ask About This Bike</Button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <p className="rb-small rb-muted rb-note">Photos are for illustration. Model and color on pickup day may differ slightly.</p>
+      </div>
+    </section>
+  );
+}
+
+function Rates() {
+  return (
+    <section id="rates" className="rb-sec" aria-labelledby="rb-rates-title">
+      <div className="rb-wrap">
+        <SectionHeader num="02" label="Rates" title="What you pay, line by line."
+          intro="Prices in Philippine pesos. The rate card is the same for everyone, tourists and locals." />
+        <div className="rb-grid rb-rates">
+          <Reveal className="rb-receipt">
+            <div className="rb-receipt__head">
+              <div>
+                <b id="rb-rates-title">M&amp;D South MotoRental</b>
+                <span className="rb-small rb-muted">Rental rate card, Las Piñas City</span>
+              </div>
+              <Icon name="license" size={32} />
+            </div>
+            {RATES.map((r) => (
+              <div key={r.category} className="rb-receipt__row">
+                <h3 className="rb-h3">{r.label} <span>{r.bikes}</span></h3>
+                <dl className="rb-prices">
+                  <div><dt>Daily</dt><dd>{peso(r.daily)}</dd></div>
+                  <div><dt>Weekly</dt><dd>{peso(r.weekly)}<small>Save {peso(r.weeklySave)}</small></dd></div>
+                  <div><dt>Monthly</dt><dd>{peso(r.monthly)}<small>Save {peso(r.monthlySave)}</small></dd></div>
+                </dl>
+                <p className="rb-receipt__dep">Security deposit <b>{peso(r.deposit)}</b>, refundable</p>
+              </div>
+            ))}
+            <div className="rb-receipt__foot">
+              <p className="rb-small rb-muted">Fuel is not included. Weekly rates cover 7 days for the price of 6. Monthly rates cover 30 days.</p>
+              <div className="rb-barcode" aria-hidden="true" />
+            </div>
+          </Reveal>
+          <div className="rb-rates__side">
+            <Reveal className="rb-incl" delay={1}>
+              <h3 className="rb-h3">Included in every rental</h3>
+              <ul>{INCLUSIONS.map((i) => (<li key={i}><Icon name="check" size={20} />{i}</li>))}</ul>
+            </Reveal>
+            <Reveal className="rb-addons" delay={2}>
+              <h3 className="rb-h3">Optional add-ons</h3>
+              <ul>{ADDONS.map((a) => (<li key={a.name}><span>{a.name}</span><b>{a.price}</b></li>))}</ul>
+            </Reveal>
+          </div>
+          <Reveal className="rb-policy" delay={1}>
+            <h3 className="rb-h3">Fuel, late return and distance</h3>
+            <dl>{POLICIES.map((p) => (<div key={p.title}><dt>{p.title}</dt><dd>{p.text}</dd></div>))}</dl>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Requirements() {
+  return (
+    <section id="requirements" className="rb-sec rb-paper" aria-labelledby="rb-req-title">
+      <div className="rb-wrap">
+        <SectionHeader num="03" label="Requirements" title="Bring these and you are set."
+          intro="Print this list or screenshot it. Everything below is checked at pickup, and takes about 15 minutes." />
+        <Reveal>
+          <div className="rb-ticket">
+            <div className="rb-ticket__stub">
+              <Icon name="license" size={36} />
+              <p id="rb-req-title" className="rb-display">Renter checklist</p>
+              <p className="rb-small">Admit one rider. Valid for any M&amp;D South rental.</p>
+            </div>
+            <ol className="rb-ticket__list">
+              {REQUIREMENTS.map((r, i) => (
+                <li key={r.title} className="rb-req">
+                  <span className="rb-req__n">{i + 1}</span>
+                  <div><h3 className="rb-h3">{r.title}</h3><p>{r.text}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function WhyUs() {
+  return (
+    <section id="why" className="rb-sec" aria-labelledby="rb-why-title">
+      <div className="rb-wrap">
+        <div className="rb-grid rb-why">
+          <Reveal className="rb-why__hero">
+            <Photo src={IMAGES.why} alt="A rental motorcycle with its helmet, parked and ready to ride" sizes="(min-width:1024px) 40vw, 100vw" />
+            <p className="rb-eyebrow" style={{ color: "#fff" }}><span className="rb-eyebrow__n" style={{ background: "#0C0707" }}>04</span>Why choose us</p>
+            <h2 id="rb-why-title" className="rb-display">A fair rate and a bike that starts.</h2>
+            <p>We keep the fleet small enough to look after properly.</p>
+          </Reveal>
+          <div className="rb-why__list">
+            {WHY.map((w, i) => (
+              <Reveal key={w.title} delay={i}>
+                <div className="rb-why__item">
+                  <Icon name={w.icon} size={28} />
+                  <h3 className="rb-h3">{w.title}</h3>
+                  <p>{w.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const ref = useRef<HTMLDivElement>(null);
+  const p = useScrollProgress(ref);
+  return (
+    <section id="how" className="rb-sec rb-paper" aria-labelledby="rb-how-title">
+      <div className="rb-wrap">
+        <SectionHeader num="05" label="How It Works" title="From inquiry to keys in four steps."
+          intro="No online payment and no account. You talk to the shop, we confirm, you ride." />
+        <h3 id="rb-how-title" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Steps</h3>
+        <div className="rb-steps" ref={ref} style={{ "--p": p } as CSSProperties}>
+          <div className="rb-track" aria-hidden="true"><i /></div>
+          <ol>
+            {STEPS.map((s, i) => (
+              <li key={s.title} className={`rb-step ${p > (i / STEPS.length) * 0.9 + 0.02 ? "rb-step--on" : ""}`}>
+                <span className="rb-step__node"><Icon name={s.icon} size={24} /></span>
+                <span className="rb-step__n">Step {i + 1}</span>
+                <h3 className="rb-h3">{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="rb-sec rb-dark" aria-labelledby="rb-about-title">
+      <div className="rb-wrap">
+        <div className="rb-grid rb-about">
+          <Reveal className="rb-about__img">
+            <Photo src={IMAGES.about} alt="A rental motorcycle parked beside a lake at the end of a day’s ride" sizes="(min-width:1024px) 40vw, 100vw" ratio="4/5" />
+          </Reveal>
+          <Reveal className="rb-about__txt" delay={1}>
+            <div className="rb-sh" style={{ marginBottom: 0 }}>
+              <p className="rb-eyebrow"><span className="rb-eyebrow__n">06</span>About Us</p>
+              <h2 id="rb-about-title" className="rb-h2">Two bikes, one Facebook page, and a lot of repeat riders.</h2>
+            </div>
+            <p style={{ marginTop: "var(--rb-s4)" }}>M&amp;D South started in Las Piñas with two scooters and friends who needed a ride for the weekend. Word got around the south side of Metro Manila, then to Cavite and Batangas, and the fleet grew a bike at a time.</p>
+            <p>We still run it the same way: you talk to a person, you see the bike before you pay, and the terms are written down in plain language. Our name has the south in it because that is where most of our riders are headed.</p>
+            <div className="rb-mission">
+              <b>Rent. Ride. Repeat.</b>
+              <p>Our promise is simple: a clean, safe, fairly priced bike, and someone to call if the day does not go to plan.</p>
+            </div>
+          </Reveal>
+        </div>
+        <div className="rb-stats">
+          {STATS.map((s) => (<Counter key={s.id} stat={s} />))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="rb-stars" role="img" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} className={n > rating ? "rb-off" : ""}><Icon name="star" size={18} /></span>
+      ))}
+    </span>
+  );
+}
+
+function Testimonials() {
+  return (
+    <section id="reviews" className="rb-sec rb-paper" aria-labelledby="rb-rev-title">
+      <div className="rb-wrap">
+        <SectionHeader num="07" label="Renter reviews" title="What riders say after the return."
+          intro="Pulled from messages and Facebook reviews from the last year." />
+        <h3 id="rb-rev-title" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Reviews</h3>
+        <div className="rb-grid rb-reviews">
+          {TESTIMONIALS.map((t, i) => (
+            <Reveal key={t.name} delay={i} className={`rb-review rb-review--${t.span}`}>
+              <Stars rating={t.rating} />
+              <blockquote>{t.quote}</blockquote>
+              <footer><b>{t.name}</b><span>{t.bike}, {t.length}</span></footer>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FaqSection() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section id="faq" className="rb-sec" aria-labelledby="rb-faq-title">
+      <div className="rb-wrap">
+        <div className="rb-grid rb-faq">
+          <div className="rb-faq__side">
+            <SectionHeader num="08" label="FAQ" title="Questions renters ask first." intro="Not here? Send an inquiry and we will reply the same day." />
+            <h3 id="rb-faq-title" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Questions</h3>
+            <Button href="#contact" variant="secondary">Send an Inquiry</Button>
+          </div>
+          <div className="rb-faq__list">
+            {FAQS.map((f, i) => {
+              const isOpen = open === i;
+              return (
+                <div key={f.q} className="rb-acc">
+                  <h3>
+                    <button type="button" className="rb-acc__btn" aria-expanded={isOpen} aria-controls={`rb-faq-p-${i}`} id={`rb-faq-b-${i}`} onClick={() => setOpen(isOpen ? null : i)}>
+                      {f.q}<Icon name="plus" size={22} />
+                    </button>
+                  </h3>
+                  <div id={`rb-faq-p-${i}`} role="region" aria-labelledby={`rb-faq-b-${i}`} className={`rb-acc__panel ${isOpen ? "rb-acc__panel--open" : ""}`}>
+                    <div><p>{f.a}</p></div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section id="contact" className="rb-sec rb-dark" aria-labelledby="rb-contact-title">
+      <div className="rb-wrap">
+        <div className="rb-grid rb-contact">
+          <Reveal className="rb-contact__info">
+            <div className="rb-sh">
+              <p className="rb-eyebrow"><span className="rb-eyebrow__n">09</span>Contact and pickup</p>
+              <h2 id="rb-contact-title" className="rb-h2">Tell us the bike and the dates.</h2>
+              <p>We reply with the rate, deposit and a pickup time. Nothing is charged online.</p>
+            </div>
+            <ul className="rb-info">
+              <li><Icon name="pin" /><div><b>Pickup and return</b>{CONTACT.address}</div></li>
+              <li><Icon name="phone" /><div><b>Call or text</b><a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a></div></li>
+              <li><Icon name="mail" /><div><b>Email</b><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></div></li>
+              <li><Icon name="clock" /><div><b>Opening hours</b>{CONTACT.hours.map((h) => (<span key={h.day} style={{ display: "block" }}>{h.day}: {h.time}</span>))}</div></li>
+            </ul>
+            <div className="rb-map">
+              <ContactMap />
+            </div>
+            <div className="rb-socials">
+              <a href="#contact" aria-label="M&D South on Facebook"><Icon name="facebook" /></a>
+              <a href="#contact" aria-label="M&D South on Instagram"><Icon name="instagram" /></a>
+            </div>
+          </Reveal>
+          <Reveal className="rb-form" delay={1}>
+            <form onSubmit={(e) => e.preventDefault()} aria-labelledby="rb-form-title">
+              <h3 id="rb-form-title" className="rb-h3">Inquiry form</h3>
+              <div className="rb-fields">
+                <div className="rb-field"><label htmlFor="rb-f-name">Full name</label><input id="rb-f-name" name="name" type="text" autoComplete="name" placeholder="Juan Dela Cruz" /></div>
+                <div className="rb-field"><label htmlFor="rb-f-email">Email</label><input id="rb-f-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" /></div>
+                <div className="rb-field"><label htmlFor="rb-f-phone">Phone number</label><input id="rb-f-phone" name="phone" type="tel" autoComplete="tel" placeholder="+63 900 000 0000" /></div>
+                <div className="rb-field">
+                  <label htmlFor="rb-f-bike">Motorcycle of interest</label>
+                  <select id="rb-f-bike" name="bike" defaultValue="">
+                    <option value="" disabled>Choose a bike</option>
+                    {MOTORCYCLES.map((m) => (<option key={m.id} value={m.id}>{m.name}</option>))}
+                    <option value="unsure">Not sure yet</option>
+                  </select>
+                </div>
+                <div className="rb-field rb-field--full"><label htmlFor="rb-f-period">Rental period</label><input id="rb-f-period" name="period" type="text" placeholder="3 days, starting Dec 12" /></div>
+                <div className="rb-field rb-field--full"><label htmlFor="rb-f-msg">Message or question</label><textarea id="rb-f-msg" name="message" placeholder="Number of riders, license type, anything you want to ask" /></div>
+              </div>
+              <button type="button" className="rb-btn rb-btn--primary">Send Inquiry</button>
+            </form>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="rb-footer">
+      <div className="rb-wrap">
+        <div className="rb-footer__grid">
+          <div>
+            <Logo width={200} />
+            <p>Motorbike rentals in Las Piñas City. Scooters, underbones and big bikes by the day, week or month.</p>
+            <div className="rb-socials">
+              <a href="#contact" aria-label="Facebook"><Icon name="facebook" /></a>
+              <a href="#contact" aria-label="Instagram"><Icon name="instagram" /></a>
+            </div>
+          </div>
+          <nav aria-label="Footer">
+            <h3>Explore</h3>
+            <ul>{NAV.map((n) => (<li key={n.href}><a href={n.href}>{n.label}</a></li>))}</ul>
+          </nav>
+          <div>
+            <h3>Visit or call</h3>
+            <ul>
+              <li><a href="#contact">{CONTACT.address}</a></li>
+              <li><a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a></li>
+              <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+              <li><a href="#contact">Open daily, 8:00 AM to 6:00 PM</a></li>
+            </ul>
+          </div>
+        </div>
+        <p className="rb-copy">© 2026 M&amp;D South MotoRental. All rights reserved.</p>
+      </div>
+    </footer>
+  );
+}
+
+/* =====================================================================
+   9. PAGE
+   ===================================================================== */
+export default function Page() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Enables the reveal-hidden state only after JS has loaded, so content never stays invisible.
+    const el = rootRef.current;
+    if (!el) return;
+    el.classList.add("rb-js");
+    return () => el.classList.remove("rb-js");
+  }, []);
+
+  return (
+    <div ref={rootRef} className={`rb-root ${displayFont.variable} ${bodyFont.variable}`}>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <a className="rb-skip" href="#fleet">Skip to motorcycles</a>
+      <Navbar />
+      <main>
+        <Hero />
+        <Fleet />
+        <Rates />
+        <Requirements />
+        <WhyUs />
+        <HowItWorks />
+        <About />
+        <Testimonials />
+        <FaqSection />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
+  );
+}
