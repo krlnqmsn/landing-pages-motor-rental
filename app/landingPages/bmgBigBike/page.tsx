@@ -118,7 +118,7 @@ font-family:var(--f-body);font-size:var(--t-16);line-height:1.6;color:var(--tx);
 .mr-loader-logo{width:min(52vw,220px);aspect-ratio:1;clip-path:var(--clip-md);box-shadow:0 0 0 1px #fff;animation:mr-pulse 1.6s ease-in-out infinite}
 .mr-loader-logo img{width:100%;height:100%;object-fit:cover}
 .mr-loader-bar{width:min(52vw,220px);height:3px;background:var(--c-line-d);overflow:hidden}
-.mr-loader-bar i{display:block;height:100%;background:#fff;transform:translateX(-100%);animation:mr-load 1.6s var(--ease) forwards}
+.mr-loader-bar i{display:block;height:100%;background:#fff;transform:translateX(-100%);animation:mr-load 1s var(--ease) forwards}
 .mr-loader p{font:600 var(--t-14)/1 var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:var(--c-steel)}
 @keyframes mr-pulse{50%{filter:drop-shadow(0 0 22px rgba(255,255,255,.7));transform:scale(1.03)}}
 @keyframes mr-load{to{transform:none}}
@@ -462,7 +462,11 @@ function SectionHeader({ num, label, title, intro }: { num: string; label: strin
 function Loader() {
   const [done, setDone] = useState(false);
   useEffect(() => {
-    const t = window.setTimeout(() => setDone(true), 1800);
+    // No loader inside the index page's preview iframes; real loads hold a full 2s.
+    let inPreview = false;
+    try { inPreview = window.self !== window.top && window.top?.location.pathname === "/"; } catch { inPreview = false; }
+    if (inPreview) { setDone(true); return; }
+    const t = window.setTimeout(() => setDone(true), 1000);
     return () => window.clearTimeout(t);
   }, []);
   return (

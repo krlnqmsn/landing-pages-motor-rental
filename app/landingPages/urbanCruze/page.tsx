@@ -160,6 +160,16 @@ clip-path:polygon(0 0,calc(100% - var(--mr-cut) * 2) 0,100% calc(var(--mr-cut) *
 .mr-rv{opacity:0;transform:translateY(18px);transition:opacity var(--mr-d3) var(--mr-ease) var(--mr-delay,0ms),transform var(--mr-d3) var(--mr-ease) var(--mr-delay,0ms)}
 .mr-rv.mr-in{opacity:1;transform:none}
 @keyframes mr-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* loader */
+.mr-loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:var(--mr-s4);background:var(--mr-green-deep);transition:opacity var(--mr-d3) var(--mr-ease),visibility var(--mr-d3)}
+.mr-loader[data-done="1"]{opacity:0;visibility:hidden}
+.mr-loader-logo{width:min(48vw,180px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--mr-gold),0 0 60px rgba(226,177,58,.35);animation:mr-pulse 1.6s ease-in-out infinite}
+.mr-loader-logo img{width:100%;height:100%;object-fit:cover}
+.mr-loader-bar{width:min(48vw,180px);height:3px;background:rgba(244,234,201,.22);overflow:hidden}
+.mr-loader-bar i{display:block;height:100%;background:var(--mr-gold);transform:translateX(-100%);animation:mr-load 1s var(--mr-ease) forwards}
+.mr-loader p{font-family:var(--mr-ff-display);font-style:italic;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:var(--mr-fs-14);color:var(--mr-muted-dark)}
+@keyframes mr-pulse{50%{filter:drop-shadow(0 0 26px rgba(243,203,92,.85));transform:scale(1.03)}}
+@keyframes mr-load{to{transform:none}}
 /* nav */
 .mr-nav{position:sticky;top:0;z-index:60;background:var(--mr-green-deep);color:var(--mr-cream);border-bottom:2px solid var(--mr-gold)}
 .mr-nav-in{display:flex;align-items:center;justify-content:space-between;gap:var(--mr-s3);height:76px;transition:height var(--mr-d2) var(--mr-ease)}
@@ -288,20 +298,15 @@ clip-path:polygon(0 0,100% 0,100% 100%,95% calc(100% - 10px),90% 100%,85% calc(1
 .mr-why-list .mr-h3{display:flex;align-items:center;gap:var(--mr-s3);margin-bottom:var(--mr-s1)}
 .mr-why-list p{color:var(--mr-muted);max-width:52ch}
 /* how */
-.mr-steps{--mr-p:0;--mr-badge:50px;position:relative;display:grid;gap:var(--mr-s6);padding-left:calc(var(--mr-badge) + var(--mr-s4))}
-.mr-step{position:relative;z-index:1}
-.mr-step:not(:last-child)::before{content:"";position:absolute;left:calc(23px - var(--mr-badge) - var(--mr-s4));top:calc(var(--mr-badge) + var(--mr-s2));bottom:calc(-1 * var(--mr-s6));width:4px;background:var(--mr-line)}
-.mr-step-n{position:absolute;left:calc(-1 * (var(--mr-badge) + var(--mr-s4)));top:0;width:var(--mr-badge);height:var(--mr-badge);display:flex;align-items:center;justify-content:center;background:var(--mr-ink);color:var(--mr-cream);font-family:var(--mr-ff-display);font-style:italic;font-weight:800;font-size:var(--mr-fs-20);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
-.mr-step p{color:var(--mr-muted);margin-top:var(--mr-s2);max-width:34ch}
-@media(min-width:1024px){
-.mr-steps{grid-template-columns:repeat(4,1fr);gap:var(--mr-s4);padding:calc(var(--mr-badge) + var(--mr-s4)) 0 0}
-.mr-step:not(:last-child)::before{display:none}
-.mr-steps::before,.mr-steps::after{content:"";position:absolute;display:block;top:23px;left:25px;right:calc(25% - 43px);height:4px;transform:skewX(-12deg)}
-.mr-steps::before{background:var(--mr-line)}
-.mr-steps::after{background:var(--mr-red);transform-origin:left;transform:skewX(-12deg) scaleX(var(--mr-p))}
-.mr-step-n{left:0;top:calc(-1 * (var(--mr-badge) + var(--mr-s4)))}
-.mr-step{padding-top:var(--mr-s3)}
-}
+.mr-steps{display:grid;grid-template-columns:1fr;gap:var(--mr-s3)}
+.mr-step{position:relative;display:flex;flex-direction:column;gap:var(--mr-s3);padding:var(--mr-s5) var(--mr-s4);background:var(--mr-surface);border-top:3px solid var(--mr-ink);transition:transform var(--mr-d2) var(--mr-ease),box-shadow var(--mr-d2) var(--mr-ease)}
+.mr-step:hover{transform:translateY(-4px);box-shadow:var(--mr-sh-1)}
+.mr-step-head{display:flex;align-items:center;gap:var(--mr-s3)}
+.mr-step-n{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:54px;height:40px;padding:0 var(--mr-s2);background:var(--mr-red);color:var(--mr-cream);font-family:var(--mr-ff-display);font-style:italic;font-weight:800;font-size:var(--mr-fs-20);line-height:1;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.mr-step-bar{flex:1;height:2px;background:var(--mr-line)}
+.mr-step .mr-h3{font-size:var(--mr-fs-20);line-height:1.1}
+.mr-step p{color:var(--mr-muted);font-size:var(--mr-fs-14);line-height:1.55}
+@media(min-width:1024px){.mr-steps{grid-template-columns:repeat(4,1fr);gap:var(--mr-s4)}}
 /* about */
 .mr-story p+p{margin-top:var(--mr-s3)}
 .mr-story p{color:var(--mr-muted);font-size:var(--mr-fs-20);line-height:1.5}
@@ -530,29 +535,6 @@ const jump = (id: string) => (e: MouseEvent<HTMLElement>) => {
   goTo(id);
 };
 
-// Sets --mr-p (0..1) on the returned element as it scrolls through the viewport.
-function useDrawLine<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const update = () => {
-      const r = el.getBoundingClientRect();
-      const p = reduce ? 1 : Math.min(1, Math.max(0, (window.innerHeight * 0.8 - r.top) / r.height));
-      el.style.setProperty("--mr-p", p.toFixed(3));
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-  return ref;
-}
-
 // ===== ICONS =====
 type IconName =
   | "helmet" | "key" | "fuel" | "license" | "calendar" | "pin" | "wrench" | "shield" | "phone" | "mail"
@@ -689,6 +671,31 @@ function SpeedLines() {
 }
 
 // ===== SECTION COMPONENTS =====
+// First-visit loader: the logo pulses while the page settles, then fades out.
+function Loader() {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    let timer = 0;
+    // Skip only inside the index page's preview iframes; every real page load gets the full hold.
+    let inPreview = false;
+    try { inPreview = window.self !== window.top && window.top?.location.pathname === "/"; } catch { inPreview = false; }
+    if (inPreview || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setDone(true); return; }
+    const started = performance.now();
+    const finish = () => {
+      timer = window.setTimeout(() => setDone(true), Math.max(0, 1000 - (performance.now() - started)));
+    };
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener("load", finish); };
+  }, []);
+  return (
+    <div className="mr-loader" data-done={done ? "1" : "0"} role="status" aria-label="Loading Urban Cruze Motorcycle Rentals" aria-hidden={done}>
+      <div className="mr-loader-logo"><img src={LOGO.url} alt="Urban Cruze Motorcycle Rentals logo" width={180} height={180} decoding="async" /></div>
+      <div className="mr-loader-bar"><i /></div>
+      <p>Ride the city</p>
+    </div>
+  );
+}
 // Sticky navigation. Compacts on scroll, slide-out menu on small screens.
 function Nav() {
   const [open, setOpen] = useState(false);
@@ -993,18 +1000,20 @@ function WhyUs() {
   );
 }
 
-// How it works: four steps joined by a line that draws on scroll.
+// How it works: four numbered cards, stacked on mobile and four across on desktop.
 function HowItWorks() {
-  const ref = useDrawLine<HTMLOListElement>();
   return (
     <section className="mr-section mr-light" id="mr-how" aria-labelledby="mr-how-title">
       <div className="mr-container">
         <SectionHeader id="mr-how-title" num="05" eyebrow="How it works" title={<>Four steps from<br />inquiry to keys.</>}
           intro="No app and no account. You talk to the shop, we confirm the details, and the bike is waiting when you arrive." />
-        <ol className="mr-steps" ref={ref}>
+        <ol className="mr-steps">
           {STEPS.map((s, i) => (
             <li key={s.t} className="mr-step">
-              <span className="mr-step-n" aria-hidden="true">{i + 1}</span>
+              <div className="mr-step-head">
+                <span className="mr-step-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span className="mr-step-bar" aria-hidden="true" />
+              </div>
               <h3 className="mr-h3">{s.t}</h3>
               <p>{s.d}</p>
             </li>
@@ -1291,6 +1300,7 @@ export default function Page() {
   return (
     <div className={`mr-root mr-dark ${displayFont.variable} ${bodyFont.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <Loader />
       <Nav />
       <main>
         <Hero />

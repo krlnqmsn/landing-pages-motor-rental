@@ -27,7 +27,7 @@ const LOGO = { label: "Brand logo (navbar, footer, favicon)", url: "https://scon
 // ===== SITE IMAGES ===== (Unsplash photo-page IDs from search results; the helper builds the image URL. Paste any full image URL instead to swap.)
 const unsplash = (id: string) => `https://unsplash.com/photos/${id}/download?force=true&w=1400`;
 const SITE_IMAGES = {
-  hero: { label: "HERO - scooter parked on a narrow street, ready for pickup", url: unsplash("0cqwOLfEnb8") },
+  hero: { label: "HERO - scooter parked on a narrow street, ready for pickup", url: "https://i.pinimg.com/736x/f2/4c/98/f24c988c7deeafbd62eb4745fa82dc7a.jpg" },
   about: { label: "ABOUT US - bikes lined up outside the shop", url: unsplash("TOUJprI-f74") },
   whyUs: { label: "WHY CHOOSE US - side image, scooter by a brick wall", url: unsplash("G5OaVuH5GqA") },
   contact: { label: "CONTACT - pickup location / street front photo", url: unsplash("JAbIKu8Edgs") },
@@ -76,6 +76,16 @@ font-family:var(--mr-f-body),system-ui,sans-serif;background:var(--c-ink);color:
 .mr-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.45) contrast(1.08) brightness(.9);transition:transform 400ms var(--ease)}
 .mr-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(31,79,224,.38),rgba(5,7,13,.25));mix-blend-mode:multiply;pointer-events:none}
 .mr-rv{opacity:0;transform:translateY(24px);transition:opacity 400ms var(--ease),transform 400ms var(--ease);transition-delay:var(--d,0ms)}.mr-rv.mr-in{opacity:1;transform:none}
+/* loader */
+.mr-loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:var(--s4);background:var(--c-ink);transition:opacity 400ms var(--ease),visibility 400ms}
+.mr-loader[data-done="1"]{opacity:0;visibility:hidden}
+.mr-loader-logo{width:min(48vw,180px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--c-line),0 0 60px rgba(31,79,224,.45);animation:mr-pulse 1.6s ease-in-out infinite}
+.mr-loader-logo img{width:100%;height:100%;object-fit:cover}
+.mr-loader-bar{width:min(48vw,180px);height:3px;background:var(--c-line);overflow:hidden}
+.mr-loader-bar i{display:block;height:100%;background:var(--c-hi);transform:translateX(-100%);animation:mr-load 1s var(--ease) forwards}
+.mr-loader p{font-family:var(--mr-f-display);font-weight:600;font-size:var(--t14);letter-spacing:.2em;text-transform:uppercase;color:var(--c-mute)}
+@keyframes mr-pulse{50%{filter:drop-shadow(0 0 24px rgba(53,176,255,.8));transform:scale(1.03)}}
+@keyframes mr-load{to{transform:none}}
 /* nav */
 .mr-nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(5,7,13,.92);border-bottom:1px solid var(--c-line);transition:padding var(--dur) var(--ease)}
 .mr-nav-in{display:flex;align-items:center;justify-content:space-between;height:88px;transition:height var(--dur) var(--ease)}.mr-nav.mr-sm .mr-nav-in{height:60px}
@@ -88,14 +98,17 @@ font-family:var(--mr-f-body),system-ui,sans-serif;background:var(--c-ink);color:
 @media(min-width:1024px){.mr-links{display:flex}.mr-burger{display:none}.mr-hide-d{display:none}}
 /* hero */
 .mr-hero{position:relative;padding:152px 0 var(--s7);overflow:hidden;background:radial-gradient(ellipse at 80% 20%,rgba(31,79,224,.22),transparent 60%),var(--c-ink)}
-.mr-hero-g{display:grid;gap:var(--s5);align-items:center}
+.mr-hero-g{display:grid;gap:var(--s5);align-items:center;position:relative}
+.mr-hero-g>div:first-child{position:relative;z-index:2}
 .mr-hero h1{font-size:var(--t96);position:relative;z-index:2}.mr-hero h1 span{color:var(--c-hi);display:block}
-.mr-hero p.mr-lead{color:var(--c-mute);max-width:460px;margin:var(--s4) 0}
-.mr-cta{display:flex;flex-wrap:wrap;gap:var(--s3)}
-.mr-hero-img{position:relative;z-index:1;margin:0 calc(var(--gut)*-1)}.mr-hero-img .mr-photo{aspect-ratio:16/11;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
-.mr-facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s7);border-top:1px solid var(--c-line);padding-top:var(--s4)}
+.mr-hero p.mr-lead{color:var(--c-mute);max-width:460px;margin:var(--s4) 0;position:relative;z-index:2}
+.mr-cta{display:flex;flex-wrap:wrap;gap:var(--s3);position:relative;z-index:3}
+.mr-hero-img{position:absolute;inset:0;z-index:0;margin:0}
+.mr-hero-img .mr-photo{aspect-ratio:auto;height:100%;clip-path:none;border-radius:0}
+.mr-hero-img .mr-photo::after{background:linear-gradient(180deg,rgba(5,7,13,.6),rgba(5,7,13,.92))}
+.mr-facts{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s7);border-top:1px solid var(--c-line);padding-top:var(--s4)}
 .mr-fact{display:flex;gap:var(--s2);align-items:center;font-size:var(--t14);font-weight:700}.mr-fact svg{color:var(--c-hi)}
-@media(min-width:1024px){.mr-hero-g{grid-template-columns:1.05fr 1fr}.mr-hero-img{margin:0 calc((100vw - var(--max))/-2 + 0px) 0 -120px}.mr-facts{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1024px){.mr-hero-g{grid-template-columns:1.05fr 1fr}.mr-hero-img{position:relative;inset:auto;z-index:1;margin:0 calc((100vw - var(--max))/-2 + 0px) 0 -120px}.mr-hero-img .mr-photo{aspect-ratio:16/11;height:auto;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);border-radius:var(--r2)}.mr-hero-img .mr-photo::after{background:linear-gradient(135deg,rgba(31,79,224,.38),rgba(5,7,13,.25))}.mr-facts{grid-template-columns:repeat(4,1fr)}}
 /* fleet */
 .mr-filters{display:flex;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s5)}
 .mr-chip{min-height:44px;padding:0 var(--s4);background:none;border:1px solid var(--c-line);color:var(--c-mute);font-weight:700;font-size:var(--t14);cursor:pointer;clip-path:var(--slash);transition:all var(--dur) var(--ease)}
@@ -150,7 +163,10 @@ font-family:var(--mr-f-body),system-ui,sans-serif;background:var(--c-ink);color:
 .mr-faq button svg{transition:transform var(--dur) var(--ease);color:var(--c-hi)}.mr-faq button[aria-expanded="true"] svg{transform:rotate(45deg)}
 .mr-ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur) var(--ease)}.mr-ans.mr-o{grid-template-rows:1fr}.mr-ans>div{overflow:hidden}.mr-ans p{color:var(--c-mute);padding:var(--s3) 0 var(--s4);max-width:680px}
 /* contact */
-.mr-info li{display:flex;gap:var(--s3);padding:var(--s2) 0;color:var(--c-mute)}.mr-info svg{color:var(--c-hi)}.mr-info b{color:var(--c-text);display:block}
+.mr-info{display:grid;gap:var(--s2)}
+.mr-info li{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3) var(--s4);color:var(--c-mute);background:var(--c-ink);border:1px solid var(--c-line);border-left:2px solid var(--c-action);border-radius:var(--r2);transition:border-color var(--dur) var(--ease)}
+.mr-info li:hover{border-color:var(--c-hi)}
+.mr-info svg{color:var(--c-hi);margin-top:2px}.mr-info b{color:var(--c-text);display:block}
 .mr-form{display:grid;gap:var(--s3);margin-top:var(--s5)}.mr-form label{display:grid;gap:var(--s1);font-size:var(--t14);font-weight:700}
 .mr-form input,.mr-form select,.mr-form textarea{min-height:48px;background:var(--c-ink);border:1px solid var(--c-line);border-radius:var(--r1);padding:var(--s2) var(--s3);transition:border-color var(--dur)}
 .mr-form input:focus,.mr-form select:focus,.mr-form textarea:focus{border-color:var(--c-hi);outline:none;box-shadow:0 0 0 2px rgba(53,176,255,.35)}.mr-form textarea{min-height:120px;resize:vertical}
@@ -300,6 +316,30 @@ const NAV: [string, string][] = [["Home", "home"], ["Our Motorcycles", "motorcyc
 // SECTIONS
 // ============================================================
 /* Sticky navbar with compact state and slide-out menu */
+function Loader() {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    let timer = 0;
+    // Skip only inside the index page's preview iframes; every real page load gets the full hold.
+    let inPreview = false;
+    try { inPreview = window.self !== window.top && window.top?.location.pathname === "/"; } catch { inPreview = false; }
+    if (inPreview || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setDone(true); return; }
+    const started = performance.now();
+    const finish = () => {
+      timer = window.setTimeout(() => setDone(true), Math.max(0, 1000 - (performance.now() - started)));
+    };
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener("load", finish); };
+  }, []);
+  return (
+    <div className="mr-loader" data-done={done ? "1" : "0"} role="status" aria-label="Loading i-Ride Cavite A&M" aria-hidden={done}>
+      <div className="mr-loader-logo"><img src={LOGO.url} alt="i-Ride Cavite A&M Motor Rental logo" width={180} height={180} decoding="async" /></div>
+      <div className="mr-loader-bar"><i /></div>
+      <p>Ride and chill</p>
+    </div>
+  );
+}
 function Nav() {
   const sm = useScrolled(40);
   const [open, setOpen] = useState(false);
@@ -552,7 +592,7 @@ function Contact() {
       map = m;
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(m);
       const icon = L.divIcon({ className: "", iconSize: [36, 44], iconAnchor: [18, 44], popupAnchor: [0, -40], html: '<svg width="36" height="44" viewBox="0 0 24 30"><path d="M12 29S2 19 2 11a10 10 0 0 1 20 0c0 8-10 18-10 18z" fill="#1F4FE0" stroke="#35B0FF" stroke-width="1.5"/><circle cx="12" cy="11" r="4" fill="#D5D9E0"/></svg>' });
-      L.marker([MAP_CONFIG.lat, MAP_CONFIG.lng], { icon }).addTo(m).bindPopup(`<b>${MAP_CONFIG.markerLabel}</b><br/>Aguinaldo Highway, Bacoor, Cavite`).openPopup();
+      L.marker([MAP_CONFIG.lat, MAP_CONFIG.lng], { icon }).addTo(m).bindPopup(`<b>${MAP_CONFIG.markerLabel}</b><br/>Aguinaldo Highway, Bacoor, Cavite`);
     };
     const ex = document.getElementById(JS_ID) as HTMLScriptElement | null;
     if ((window as unknown as { L?: LeafletT }).L) build();
@@ -617,6 +657,7 @@ export default function Page() {
   return (
     <div className={`mr-root ${display.variable} ${body.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <Loader />
       <Nav />
       <main>
         <Hero /><Fleet /><Rates /><Requirements /><Why /><How /><About /><Reviews /><Faq /><Contact />

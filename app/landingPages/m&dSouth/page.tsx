@@ -373,6 +373,16 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-logo__mark{font-family:var(--rb-fd);font-weight:800;font-size:calc(var(--lw,200px)*.13);letter-spacing:-.04em;white-space:nowrap}
 .rb-logo__sub{font-family:var(--rb-fd);font-weight:600;font-size:calc(var(--lw,200px)*.047);letter-spacing:.22em;text-transform:uppercase;opacity:.85;white-space:nowrap}
 
+/* loader */
+.rb-loader{position:fixed;inset:0;z-index:110;display:grid;place-content:center;justify-items:center;gap:var(--rb-s4);background:var(--rb-black);transition:opacity .4s var(--rb-ease),visibility .4s}
+.rb-loader[data-done="1"]{opacity:0;visibility:hidden}
+.rb-loader .rb-logo{animation:rb-pulse 1s ease-in-out infinite}
+.rb-loader__bar{width:min(52vw,220px);height:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.rb-loader__bar i{display:block;height:100%;background:var(--rb-red-hi);transform:translateX(-100%);animation:rb-load 1s var(--rb-ease) forwards}
+.rb-loader p{font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14);letter-spacing:.2em;text-transform:uppercase;color:var(--rb-mute-dark)}
+@keyframes rb-pulse{50%{text-shadow:0 0 24px rgba(232,32,42,.9);transform:scale(1.02)}}
+@keyframes rb-load{to{transform:none}}
+
 /* nav */
 .rb-nav{position:sticky;top:0;z-index:60;background:var(--rb-red);color:#fff;transition:box-shadow .25s var(--rb-ease)}
 .rb-nav__in{display:flex;align-items:center;justify-content:space-between;gap:var(--rb-s4);height:80px;transition:height .25s var(--rb-ease)}
@@ -886,6 +896,32 @@ function Counter({ stat }: { stat: Stat }) {
 /* =====================================================================
    8. SECTIONS
    ===================================================================== */
+/* First-visit loader: the logo pulses while the page settles, then fades out. */
+function Loader() {
+  const [done, setDone] = useState<boolean>(false);
+  useEffect(() => {
+    let timer = 0;
+    // Skip only inside the index page's preview iframes; every real page load gets the full hold.
+    let inPreview = false;
+    try { inPreview = window.self !== window.top && window.top?.location.pathname === "/"; } catch { inPreview = false; }
+    if (inPreview || prefersReducedMotion()) { setDone(true); return; }
+    const started = performance.now();
+    const finish = () => {
+      timer = window.setTimeout(() => setDone(true), Math.max(0, 1000 - (performance.now() - started)));
+    };
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener("load", finish); };
+  }, []);
+  return (
+    <div className="rb-loader" data-done={done ? "1" : "0"} role="status" aria-label="Loading M&D South MotoRental" aria-hidden={done}>
+      <Logo width={220} />
+      <div className="rb-loader__bar"><i /></div>
+      <p>Rent. Ride. Repeat.</p>
+    </div>
+  );
+}
+
 function Navbar() {
   const scrolled = useScrolled(24);
   const [open, setOpen] = useState<boolean>(false);
@@ -1379,6 +1415,7 @@ export default function Page() {
     <div ref={rootRef} className={`rb-root ${displayFont.variable} ${bodyFont.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <a className="rb-skip" href="#fleet">Skip to motorcycles</a>
+      <Loader />
       <Navbar />
       <main>
         <Hero />
