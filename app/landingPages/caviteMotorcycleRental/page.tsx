@@ -1097,6 +1097,9 @@ function Contact() {
 // FOOTER
 // ============================================================
 function Footer() {
+  // Read the year after mount: reading the current time during prerender is an error.
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => { setYear(new Date().getFullYear()); }, []);
   return (
     <footer className="mr-foot mr-dark">
       <div className="mr-container">
@@ -1123,7 +1126,7 @@ function Footer() {
             </div>
           </div>
         </div>
-        <div className="mr-copy"><span>&copy; {new Date().getFullYear()} Motorcycle Rental Cavite. All rights reserved.</span><span>Open daily, 8 AM to 6 PM</span></div>
+        <div className="mr-copy"><span>&copy; {year} Motorcycle Rental Cavite. All rights reserved.</span><span>Open daily, 8 AM to 6 PM</span></div>
       </div>
     </footer>
   );

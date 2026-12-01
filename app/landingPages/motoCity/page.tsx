@@ -461,12 +461,15 @@ function Contact() {
 }
 // Footer: standard footer
 function Footer() {
+  // Read the year after mount: reading the current time during prerender is an error.
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => { setYear(new Date().getFullYear()); }, []);
   return (
     <footer className="mr-foot"><div className="mr-wrap">
       <div><div className="mr-plate"><Logo width={160} /></div><p style={{ marginTop: "var(--mr-s3)" }}>Motorcycle and scooter rentals in Las Piñas.</p></div>
       <nav aria-label="Footer"><ul>{NAV.map(([t, id]) => <li key={id}><a href={"#mr-" + id} onClick={(e) => { e.preventDefault(); go(id); }}>{t}</a></li>)}</ul></nav>
       <ul><li><a href="tel:+639171234567"><Icon n="phone" /> +63 917 123 4567</a></li><li><a href="mailto:hello@motocity.ph"><Icon n="mail" /> hello@motocity.ph</a></li><li><a href="https://facebook.com">Facebook</a></li><li><a href="https://instagram.com">Instagram</a></li></ul>
-      <p className="mr-copy">© {new Date().getFullYear()} Motocity Rental Services. All rights reserved.</p>
+      <p className="mr-copy">© {year} Motocity Rental Services. All rights reserved.</p>
     </div></footer>
   );
 }
