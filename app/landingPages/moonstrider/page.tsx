@@ -135,6 +135,10 @@ const REVIEWS: Review[] = [
 const NAV: [string, string][] = [["Home", "home"], ["Our Motorcycles", "motorcycles"], ["Rates & Requirements", "rates"], ["How It Works", "how"], ["About Us", "about"], ["Contact", "contact"]];
 const SHOP = { name: "Moonstrider Garage", address: "Real Street, Pamplona Dos, Las Pinas City, Metro Manila", phone: "+63 900 000 0000", email: "hello@moonstridergarage.ph", hours: "Open daily, 8 AM to 7 PM" };
 
+// ===== AUTO SCROLL =====
+// Press "R" to ride the page from top to bottom in one continuous scroll.
+const AUTO_SCROLL = { duration: 25000, holdSpeed: 400 };
+
 // ===== HOOKS =====
 function useInView<T extends HTMLElement>(): [React.RefObject<T | null>, boolean] {
   const ref = useRef<T | null>(null);
@@ -415,6 +419,86 @@ export default function Page() {
     if (!LOGO.url) return;
     const l = document.createElement("link"); l.rel = "icon"; l.href = LOGO.url; document.head.appendChild(l);
     return () => { l.remove(); };
+  }, []);
+  // Press "R" to auto-scroll the whole page in one continuous pass.
+  useEffect(() => {
+    let raf = 0;
+    let finish: (() => void) | null = null;
+    let running = false;
+
+    const ride = async () => {
+      running = true;
+      const maxY = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo(0, 0);
+      // Linear time mapping: one constant speed from top to bottom, no easing pauses.
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const p = Math.min(1, (t - t0) / AUTO_SCROLL.duration);
+          window.scrollTo(0, maxY() * p);
+          if (p < 1) raf = requestAnimationFrame(step);
+          else { finish = null; resolve(); }
+        };
+        raf = requestAnimationFrame(step);
+      });
+      running = false;
+    };
+
+    // Any manual scroll or tap hands control back to the visitor.
+    const stop = () => { cancelAnimationFrame(raf); finish?.(); };
+
+    // Hold "P" to keep scrolling at a fixed speed; release and the page stops where it is.
+    let holdRaf = 0;
+    let holding = false;
+    let lastT = 0;
+    const endHold = () => { holding = false; cancelAnimationFrame(holdRaf); };
+    const holdStep = (t: number) => {
+      if (!holding) return;
+      const dt = lastT ? Math.min(80, t - lastT) : 0;
+      lastT = t;
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.min(window.scrollY + (AUTO_SCROLL.holdSpeed * dt) / 1000, max);
+      window.scrollTo(0, y);
+      if (y >= max) { holding = false; return; }
+      holdRaf = requestAnimationFrame(holdStep);
+    };
+    const beginHold = () => {
+      if (holding) return;
+      stop();
+      holding = true;
+      lastT = 0;
+      holdRaf = requestAnimationFrame(holdStep);
+    };
+
+    const isTyping = () => {
+      const el = document.activeElement;
+      return el instanceof HTMLElement && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const key = e.key.toLowerCase();
+      if (key !== "r" && key !== "p") return;
+      if (isTyping()) return;
+      e.preventDefault();
+      if (key === "r") { endHold(); if (!running) void ride(); }
+      else beginHold();
+    };
+    const onKeyUp = (e: KeyboardEvent) => { if (e.key.toLowerCase() === "p") endHold(); };
+    const stopAll = () => { stop(); endHold(); };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", endHold);
+    window.addEventListener("wheel", stopAll, { passive: true });
+    window.addEventListener("touchstart", stopAll, { passive: true });
+    return () => {
+      stopAll();
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", endHold);
+      window.removeEventListener("wheel", stopAll);
+      window.removeEventListener("touchstart", stopAll);
+    };
   }, []);
   return (
     <div className={`mr-root ${display.variable} ${body.variable}`}>
