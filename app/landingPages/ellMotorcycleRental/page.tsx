@@ -257,6 +257,17 @@ const CSS = `
   .mr-rate-tag{left:auto;right:var(--s-32);bottom:var(--s-64)}
 }
 
+/* ---------- hero (mobile): the hero photo becomes the section background ---------- */
+@media(max-width:899.98px){
+  .mr-hero-grid{position:static}
+  .mr-hero-media{position:absolute;inset:0;z-index:0;margin:0}
+  .mr-hero-shot{position:absolute;inset:0;aspect-ratio:auto;clip-path:none}
+  .mr-hero-shot::after{opacity:.28}
+  .mr-hero .mr-rate-tag{display:none}
+  .mr-trust{margin-top:calc(var(--s-48) + var(--s-32))}
+  .mr-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(11,31,58,.94) 0%,rgba(11,31,58,.76) 42%,rgba(11,31,58,.88) 72%,rgba(11,31,58,.97) 100%)}
+}
+
 /* ---------- fleet ---------- */
 .mr-filters{display:flex;flex-wrap:wrap;gap:var(--s-16);margin-bottom:var(--s-32)}
 .mr-chip{min-height:44px;padding:0 var(--s-32);white-space:nowrap;font-weight:700;font-size:var(--t-14);background:var(--c-white);color:var(--c-navy);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:background var(--dur-2) var(--ease),color var(--dur-2) var(--ease)}
@@ -917,6 +928,7 @@ function Hero() {
             </div>
           </div>
         </div>
+        <br />
         <ul className="mr-trust" aria-label="Rental highlights">
           {facts.map((f) => (
             <li key={f.text}>{f.icon}<span>{f.text}</span></li>
