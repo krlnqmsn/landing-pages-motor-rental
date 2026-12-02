@@ -812,7 +812,7 @@ function Footer() {
           <div><h4>Contact</h4><ul><li>{ADDRESS}</li><li><a href="tel:+639171234567">+63 917 123 4567</a></li><li><a href="mailto:hello@laptrip.ph">hello@laptrip.ph</a></li></ul>
             <div className="mr-soc"><a href="#contact" aria-label="Facebook"><Icon name="fb" /></a><a href="#contact" aria-label="Instagram"><Icon name="ig" /></a></div></div>
         </div>
-        <small>© {new Date().getFullYear()} Lap Trip Motocar Rentals. All rights reserved.</small>
+        <small>© 2026 Lap Trip Motocar Rentals. All rights reserved.</small>
       </div>
     </footer>
   );
