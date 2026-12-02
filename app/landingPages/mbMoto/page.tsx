@@ -713,7 +713,7 @@ function Footer() {
           <div><h4>Contact</h4><ul><li><a href="tel:+639171234567">+63 917 123 4567</a></li><li><a href="mailto:hello@mbmotolab.ph">hello@mbmotolab.ph</a></li><li><span style={{ fontSize: "var(--t2)" }}>Daily, 8 AM to 7 PM</span></li></ul>
             <div className="mr-soc"><a href="https://facebook.com" aria-label="Facebook"><Fb /></a><a href="https://instagram.com" aria-label="Instagram"><Ig /></a></div></div>
         </div>
-        <p className="mr-copy">&copy; {new Date().getFullYear()} MB Moto Lab. All rights reserved.</p>
+        <p className="mr-copy">&copy; 2026 MB Moto Lab. All rights reserved.</p>
       </div>
     </footer>
   );
