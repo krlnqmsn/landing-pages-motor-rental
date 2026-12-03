@@ -1499,6 +1499,9 @@ function Contact() {
 
 // ===== FOOTER =====
 function Footer() {
+  // Read the year after mount: reading the current time during prerender is an error.
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => { setYear(new Date().getFullYear()); }, []);
   return (
     <>
       <div className="mr-checker" aria-hidden="true" />
@@ -1542,7 +1545,7 @@ function Footer() {
           </div>
         </div>
         <div className="mr-wrap mr-copy">
-          <p>&copy; {new Date().getFullYear()} {CONTACT.name}. All rights reserved.</p>
+          <p>&copy; {year} {CONTACT.name}. All rights reserved.</p>
         </div>
       </footer>
     </>
