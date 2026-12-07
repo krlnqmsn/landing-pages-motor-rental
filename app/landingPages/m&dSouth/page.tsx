@@ -3,21 +3,22 @@
 /* =====================================================================
    1. IMPORTS + FONTS
    ===================================================================== */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, CSSProperties, FormEvent, ReactNode, RefObject } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
+import emailjs from "@emailjs/browser";
 import { DM_Sans, Poppins } from "next/font/google";
 import type { DeliveryPoint } from "./DeliveryMap";
 
-const displayFont = Poppins({
+export const displayFont = Poppins({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
   variable: "--rb-font-display",
   display: "swap",
   fallback: ["system-ui", "Arial", "sans-serif"],
 });
-const bodyFont = DM_Sans({
+export const bodyFont = DM_Sans({
   subsets: ["latin"],
   variable: "--rb-font-body",
   display: "swap",
@@ -98,6 +99,7 @@ interface InquiryFields {
   message: string;
 }
 type Fulfillment = "pickup" | "delivery";
+type FormStatus = "idle" | "sending" | "sent" | "error";
 
 /* =====================================================================
    3. DATA  (all image URLs live here)
@@ -113,12 +115,17 @@ const IMAGES = {
   inclusion: "/m&dSouth/inclusion.jpg", // helmets, raincoats, phone cover and holder
   why: px(5661487, 1000), // parked bike with helmet
   click: pin("736x/8e/af/db/8eafdb52cf5eb81317bc54864a1060fa.jpg"),
-  pcx: pin("736x/c6/20/9d/c6209dc3b0645f920383d7791f2bac3b.jpg"),
+  pcx: pin("736x/b1/21/95/b121952373d56053d3aac8c4433e48a5.jpg"),
   aerox: pin("736x/99/75/d3/9975d3dd9a0a5f52733a8576bd4b1e5b.jpg"),
   fazzio: pin("736x/18/2d/a3/182da3e81e10da32f73ec38f60f805f3.jpg"),
   adv: pin("736x/dd/d6/e7/ddd6e76269cc347fffce4f237c36a912.jpg"),
   nmax: pin("1200x/b9/41/d3/b941d315ee7287af9bcfca077cb80fda.jpg"),
 };
+
+const SERVICE_ID = process.env.NEXT_PUBLIC_SERVICE_ID;
+const TEMPLATE_ID = process.env.NEXT_PUBLIC_TEMPLATE_ID;
+const PUBLIC_KEY = process.env.NEXT_PUBLIC_PUBLIC_ID;
+const CONFIGURED = Boolean(SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY);
 
 const NAV: NavItem[] = [
   { label: "Home", href: "#home" },
@@ -315,7 +322,7 @@ const CONTACT = {
   address: "FXGG+RPP Visda Apartment, Las Pinas, Metro Manila",
   phone: "09682556584",
   tel: "+639682556584",
-  email: "mdsouthmotorental@gmail.com",
+  email: "krelianquimson@gmail.com",
   facebook: "https://www.facebook.com/share/1EKVeXWtom/?mibextid=wwXIfr",
   hours: [
     { day: "Monday to Friday", time: "7 AM–10 PM" },
@@ -326,7 +333,7 @@ const CONTACT = {
 /* =====================================================================
    4. CSS
    ===================================================================== */
-const CSS = `
+export const CSS = `
 html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-root{
   --rb-red:#C40306;--rb-red-deep:#8F0205;--rb-red-hi:#E8202A;
@@ -632,6 +639,7 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-map .leaflet-container a.leaflet-popup-close-button:hover{color:#fff}
 .rb-pin{background:none;border:0}
 .rb-map :focus-visible{outline:3px solid var(--rb-red-hi);outline-offset:2px}
+.rb-root .hidden{display:none}
 .rb-socials{display:flex;gap:var(--rb-s2);margin-top:var(--rb-s4)}
 .rb-socials a{display:grid;place-items:center;width:44px;height:44px;box-shadow:inset 0 0 0 2px currentColor;transition:background-color .2s var(--rb-ease),color .2s var(--rb-ease)}
 .rb-socials a:hover{background:#fff;color:var(--rb-black)}
@@ -907,6 +915,14 @@ const fmtTime = (value: string): string => {
   return `${hour}:${`${m}`.padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
 };
 
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 /* Used to move focus to the first field the visitor needs to fix. */
 const FIELD_IDS: Record<string, string> = {
   name: "rb-f-name",
@@ -916,6 +932,7 @@ const FIELD_IDS: Record<string, string> = {
   pickupDate: "rb-f-pick",
   pickupTime: "rb-f-pick",
   address: "rb-f-addr",
+  message: "rb-f-msg",
 };
 
 function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
@@ -1443,14 +1460,14 @@ function Contact() {
   const [dropPin, setDropPin] = useState<DeliveryPoint | null>(null);
   const [geocoding, setGeocoding] = useState<boolean>(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sent, setSent] = useState<boolean>(false);
+  const [status, setStatus] = useState<FormStatus>("idle");
+  const [note, setNote] = useState<string>("");
   const dateRef = useRef<HTMLInputElement>(null);
 
   const delivery = fulfillment === "delivery";
   const bikeLabel = MOTORCYCLES.find((m) => m.id === fields.bike)?.name ?? "Not sure yet";
 
   const clearErr = (key: string): void => {
-    setSent(false);
     setErrors((prev) => {
       if (!(key in prev)) return prev;
       const next = { ...prev };
@@ -1465,14 +1482,19 @@ function Contact() {
       const value = event.target.value;
       setFields((prev) => ({ ...prev, [key]: value }));
       clearErr(key);
+      if (status === "error" || status === "sent") {
+        setStatus("idle");
+        setNote("");
+      }
     };
 
-  /* Revealing the panel keeps the click gesture, so the native date picker opens with it. */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!pickOpen) return;
     const input = dateRef.current as (HTMLInputElement & { showPicker?: () => void }) | null;
     if (!input) return;
     input.min = todayISO();
+    // Focus first so the native picker anchors to the input instead of the top-left corner.
+    try { input.focus(); } catch { /* ignore */ }
     try {
       input.showPicker?.();
     } catch {
@@ -1480,7 +1502,6 @@ function Contact() {
     }
   }, [pickOpen]);
 
-  /* OpenStreetMap's Nominatim turns the pinned coordinates into a street address. */
   const reverseGeocode = async (lat: number, lng: number): Promise<void> => {
     setGeocoding(true);
     try {
@@ -1515,16 +1536,24 @@ function Contact() {
     else if (pickupDate < todayISO()) next.pickupDate = "The pickup date cannot be in the past.";
     if (!pickupTime) next.pickupTime = "Pick a pickup time.";
     if (delivery && fields.address.trim().length < 8) next.address = "Add the delivery address, or tap the map to drop a pin.";
+    if (fields.message.trim().length === 0) next.message = "Enter a message or question.";
     return next;
   };
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+    if (status === "sending") return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    if (data.get("botcheck")) return;
+
     const next = validate();
     setErrors(next);
     const keys = Object.keys(next);
     if (keys.length > 0) {
-      setSent(false);
+      setStatus("error");
+      setNote("Please fix the highlighted fields before sending.");
       if (next.pickupDate || next.pickupTime) setPickOpen(true);
       const target = document.getElementById(FIELD_IDS[keys[0]]);
       if (target) {
@@ -1533,25 +1562,111 @@ function Contact() {
       }
       return;
     }
-    setSent(true);
-  };
 
-  const lines: string[] = [
-    `Name: ${fields.name}`,
-    `Email: ${fields.email}`,
-    `Phone: ${fields.phone}`,
-    `Motorcycle: ${bikeLabel}`,
-    `Pickup date: ${pickupDate ? fmtDate(pickupDate) : "-"}`,
-    `Pickup time: ${pickupTime ? fmtTime(pickupTime) : "-"}`,
-    `Rental period: ${fields.period || "-"}`,
-    `Handover: ${delivery ? "Delivery" : "Self pickup at the shop"}`,
-  ];
-  if (delivery) {
-    lines.push(`Delivery address: ${fields.address || "-"}`);
-    if (dropPin) lines.push(`Pinned location: ${dropPin.lat.toFixed(5)}, ${dropPin.lng.toFixed(5)}`);
-  }
-  lines.push(`Destination: ${fields.destination || "-"}`, "", `Message: ${fields.message || "-"}`);
-  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`Rental inquiry - ${bikeLabel}`)}&body=${encodeURIComponent(lines.join("\n"))}`;
+    if (!CONFIGURED) {
+      setStatus("error");
+      setNote(`The form isn't configured — add NEXT_PUBLIC_PUBLIC_ID, NEXT_PUBLIC_SERVICE_ID and NEXT_PUBLIC_TEMPLATE_ID. Meanwhile, email me at ${CONTACT.email}.`);
+      return;
+    }
+
+    setStatus("sending");
+    setNote("");
+
+    const inquiryParams = new URLSearchParams();
+    inquiryParams.set("name", fields.name.trim());
+    inquiryParams.set("email", fields.email.trim());
+    inquiryParams.set("phone", fields.phone.trim());
+    inquiryParams.set("bike", bikeLabel);
+    if (pickupDate) inquiryParams.set("pickupDate", pickupDate);
+    if (pickupTime) inquiryParams.set("pickupTime", pickupTime);
+    inquiryParams.set("period", fields.period.trim());
+    inquiryParams.set("handover", delivery ? "Delivery" : "Self pickup at the shop");
+    if (delivery) {
+      inquiryParams.set("address", fields.address.trim());
+      if (dropPin) {
+        inquiryParams.set("lat", dropPin.lat.toFixed(6));
+        inquiryParams.set("lng", dropPin.lng.toFixed(6));
+      }
+    }
+    inquiryParams.set("destination", fields.destination.trim());
+    inquiryParams.set("message", fields.message.trim());
+    const viewLink = `http://localhost:3000/guest/m&dSouthInquiry?${inquiryParams.toString()}`;
+
+    const rows: [string, string][] = [
+      ["Name", fields.name.trim()],
+      ["Email", fields.email.trim()],
+      ["Phone", fields.phone.trim()],
+      ["Motorcycle", bikeLabel],
+      ["Pickup date", pickupDate ? fmtDate(pickupDate) : "-"],
+      ["Pickup time", pickupTime ? fmtTime(pickupTime) : "-"],
+      ["Rental period", fields.period.trim() || "-"],
+      ["Handover", delivery ? "Delivery" : "Self pickup at the shop"],
+    ];
+    if (delivery) {
+      rows.push(["Delivery address", fields.address.trim() || "-"]);
+      if (dropPin) rows.push(["Pinned location", `${dropPin.lat.toFixed(5)}, ${dropPin.lng.toFixed(5)}`]);
+    }
+    rows.push(["Destination", fields.destination.trim() || "-"]);
+    rows.push(["Message", fields.message.trim() || "-"]);
+
+    const tableRows = rows
+      .map(([label, value]) => `<tr><td style="padding:8px 12px;font-weight:700;color:#8F0205;vertical-align:top;white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:8px 12px;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td></tr>`)
+      .join("");
+    const htmlMessage = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F7F2F1;font-family:Arial,Helvetica,sans-serif;color:#1B1212;">
+<div style="max-width:620px;margin:0 auto;padding:24px;">
+  <div style="background:#C40306;color:#fff;padding:16px 20px;font-size:20px;font-weight:800;">New Inquiry — M&D South MotoRental</div>
+  <div style="background:#fff;padding:20px;border:1px solid #E2D3D2;">
+    <p style="margin:0 0 12px;">A new inquiry was submitted through the website form.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">${tableRows}</table>
+    <p style="margin:16px 0 0;"><a href="${viewLink}" style="display:inline-block;background:#C40306;color:#fff;padding:10px 16px;text-decoration:none;font-weight:700;">View inquiry</a></p>
+    <p style="margin:10px 0 0;font-size:12px;color:#5C4B4B;word-break:break-all;">Or open: <a href="${viewLink}" style="color:#C40306;">${escapeHtml(viewLink)}</a></p>
+  </div>
+  <p style="font-size:12px;color:#5C4B4B;margin:12px 0 0;">Reply to this email to reach the customer at ${escapeHtml(fields.email.trim())}.</p>
+</div>
+</body></html>`;
+
+    // Plain-text fallback so the default EmailJS template ({{message}}) never shows raw HTML tags.
+    const message = rows.map(([label, value]) => `${label}: ${value}`).join("\n") + `\n\nView inquiry: ${viewLink}`;
+
+    try {
+      await emailjs.send(
+        SERVICE_ID!,
+        TEMPLATE_ID!,
+        {
+          from_name: fields.name.trim(),
+          name: fields.name.trim(),
+          email: fields.email.trim(),
+          reply_to: fields.email.trim(),
+          to_name: "M&D South MotoRental",
+          subject: `New message from ${fields.name.trim()} — M&D South MotoRental`,
+          message,
+          html_message: htmlMessage,
+          view_link: viewLink,
+        },
+        { publicKey: PUBLIC_KEY! }
+      );
+      setStatus("sent");
+      setNote("Thanks — your message is on its way.");
+      form.reset();
+      setFields({ name: "", email: "", phone: "", bike: "", period: "", destination: "", address: "", message: "" });
+      setPickupDate("");
+      setPickupTime("");
+      setDropPin(null);
+      setErrors({});
+    } catch (error) {
+      const detail =
+        typeof error === "object" && error !== null && "text" in error
+          ? String((error as { text?: unknown }).text ?? "")
+          : "";
+      console.error("EmailJS send failed:", error);
+      setStatus("error");
+      setNote(
+        detail
+          ? `Couldn't send (${detail}). Please email me at ${CONTACT.email}.`
+          : `Something went wrong. Please email me at ${CONTACT.email}.`
+      );
+    }
+  };
 
   const pickLabel =
     pickupDate && pickupTime
@@ -1561,6 +1676,8 @@ function Contact() {
         : pickupTime
           ? `Choose a date · ${fmtTime(pickupTime)}`
           : "Select pickup date and time";
+
+  const disabled = status === "sending";
 
   return (
     <section id="contact" className="rb-sec rb-dark" aria-labelledby="rb-contact-title">
@@ -1583,118 +1700,126 @@ function Contact() {
             </div>
           </Reveal>
           <Reveal className="rb-form" delay={1}>
-            <form onSubmit={onSubmit} noValidate aria-labelledby="rb-form-title">
-              <h3 id="rb-form-title" className="rb-h3">Inquiry form</h3>
-              <div className="rb-fields">
-                <div className={`rb-field ${errors.name ? "rb-field--err" : ""}`}>
-                  <label htmlFor="rb-f-name">Full name</label>
-                  <input id="rb-f-name" name="name" type="text" autoComplete="name" placeholder="Juan Dela Cruz" value={fields.name} onChange={setField("name")} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "rb-e-name" : undefined} />
-                  {errors.name ? <p className="rb-err" id="rb-e-name">{errors.name}</p> : null}
-                </div>
-                <div className={`rb-field ${errors.email ? "rb-field--err" : ""}`}>
-                  <label htmlFor="rb-f-email">Email</label>
-                  <input id="rb-f-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={fields.email} onChange={setField("email")} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "rb-e-email" : undefined} />
-                  {errors.email ? <p className="rb-err" id="rb-e-email">{errors.email}</p> : null}
-                </div>
-                <div className={`rb-field ${errors.phone ? "rb-field--err" : ""}`}>
-                  <label htmlFor="rb-f-phone">Phone number</label>
-                  <input id="rb-f-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="09XX XXX XXXX" value={fields.phone} onChange={setField("phone")} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "rb-e-phone" : undefined} />
-                  {errors.phone ? <p className="rb-err" id="rb-e-phone">{errors.phone}</p> : null}
-                </div>
-                <div className={`rb-field ${errors.bike ? "rb-field--err" : ""}`}>
-                  <label htmlFor="rb-f-bike">Preferred Motorcycle</label>
-                  <select id="rb-f-bike" name="bike" value={fields.bike} onChange={setField("bike")} aria-invalid={Boolean(errors.bike)} aria-describedby={errors.bike ? "rb-e-bike" : undefined}>
-                    <option value="" disabled>Choose a bike</option>
-                    {MOTORCYCLES.filter((m) => m.status !== "coming-soon").map((m) => (<option key={m.id} value={m.id}>{m.name}</option>))}
-                    <option value="unsure">Not sure yet</option>
-                  </select>
-                  {errors.bike ? <p className="rb-err" id="rb-e-bike">{errors.bike}</p> : null}
-                </div>
-                <div className={`rb-field rb-field--full ${errors.pickupDate || errors.pickupTime ? "rb-field--err" : ""}`}>
-                  <label htmlFor="rb-f-pick">Pickup date &amp; time</label>
-                  <button type="button" id="rb-f-pick" className={`rb-pick ${pickupDate || pickupTime ? "rb-pick--set" : ""}`}
-                    aria-expanded={pickOpen} aria-controls="rb-pick-panel" onClick={() => setPickOpen((v) => !v)}>
-                    <span>{pickLabel}</span>
-                    <Icon name="calendar" size={20} />
+            {status === "sent" ? (
+              <div role="status" aria-live="polite">
+                <Icon name="check" size={20} />
+                <div>
+                  <h3 className="rb-h3">Thank you — your message was sent to {CONTACT.email}</h3>
+                  <button type="button" className="rb-btn rb-btn--primary" onClick={() => { setStatus("idle"); setNote(""); }}>
+                    Send another message
                   </button>
-                  {pickOpen ? (
-                    <div className="rb-pick__panel" id="rb-pick-panel">
-                      <div>
-                        <label htmlFor="rb-f-date">Pickup date</label>
-                        <input id="rb-f-date" ref={dateRef} type="date" value={pickupDate}
-                          onChange={(e) => { setPickupDate(e.target.value); clearErr("pickupDate"); }} />
-                      </div>
-                      <div>
-                        <label htmlFor="rb-f-time">Pickup time</label>
-                        <input id="rb-f-time" type="time" value={pickupTime}
-                          onChange={(e) => { setPickupTime(e.target.value); clearErr("pickupTime"); }} />
-                      </div>
-                    </div>
-                  ) : null}
-                  {errors.pickupDate ? <p className="rb-err">{errors.pickupDate}</p> : null}
-                  {errors.pickupTime ? <p className="rb-err">{errors.pickupTime}</p> : null}
-                </div>
-                <div className="rb-field">
-                  <label htmlFor="rb-f-period">Rental period</label>
-                  <input id="rb-f-period" name="period" type="text" placeholder="3 days" value={fields.period} onChange={setField("period")} />
-                </div>
-                <div className="rb-field">
-                  <label htmlFor="rb-f-fulfil">Pickup or delivery</label>
-                  <select id="rb-f-fulfil" name="handover" value={fulfillment}
-                    onChange={(e) => setFulfillment(e.target.value === "delivery" ? "delivery" : "pickup")}>
-                    <option value="pickup">Self pickup — at the shop</option>
-                    <option value="delivery">Delivery — to my address</option>
-                  </select>
-                </div>
-                {delivery ? (
-                  <>
-                    <div className="rb-field rb-field--full">
-                      <div className="rb-map rb-map--form">
-                        <DeliveryMap point={dropPin} onPick={onPick} />
-                      </div>
-                      <p className="rb-hint">
-                        {geocoding
-                          ? "Looking up the pinned address…"
-                          : dropPin
-                            ? "Pin set. Tap the map again to move it, then edit the address below if needed."
-                            : "Tap anywhere on the map to drop the delivery pin."}
-                      </p>
-                    </div>
-                    <div className={`rb-field rb-field--full ${errors.address ? "rb-field--err" : ""}`}>
-                      <label htmlFor="rb-f-addr">Delivery address</label>
-                      <input id="rb-f-addr" name="address" type="text" placeholder="House or unit, street, barangay, city" value={fields.address} onChange={setField("address")}
-                        aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "rb-e-addr" : "rb-h-addr"} />
-                      {errors.address
-                        ? <p className="rb-err" id="rb-e-addr">{errors.address}</p>
-                        : <p className="rb-hint" id="rb-h-addr">Editable. Tap the map above to drop a pin and fill this in for you.</p>}
-                    </div>
-                  </>
-                ) : null}
-                <div className="rb-field rb-field--full">
-                  <label htmlFor="rb-f-destination">Destination</label>
-                  <input id="rb-f-destination" name="destination" type="text" placeholder="e.g. Ternate, Cavite" value={fields.destination} onChange={setField("destination")} />
-                </div>
-                <div className="rb-field rb-field--full">
-                  <label htmlFor="rb-f-msg">Message or question</label>
-                  <textarea id="rb-f-msg" name="message" placeholder="Number of riders, license type, anything you want to ask" value={fields.message} onChange={setField("message")} />
                 </div>
               </div>
-              {Object.keys(errors).length > 0 ? (
-                <p className="rb-form__alert" role="alert">Please fix the highlighted fields before sending.</p>
-              ) : null}
-              {sent ? (
-                <div className="rb-form__ok" role="status">
-                  <Icon name="check" size={20} />
-                  <div>
-                    <b>Inquiry ready.</b>
-                    <p>Everything checks out. Email it to the shop and we will reply with the rate, deposit and pickup time.</p>
-                    <a className="rb-btn rb-btn--primary" href={mailto}>Email the inquiry</a>
+            ) : (
+              <form onSubmit={onSubmit} noValidate aria-labelledby="rb-form-title">
+                <h3 id="rb-form-title" className="rb-h3">Inquiry form</h3>
+                <div className="rb-fields">
+                  <div className={`rb-field ${errors.name ? "rb-field--err" : ""}`}>
+                    <label htmlFor="rb-f-name">Full name</label>
+                    <input id="rb-f-name" name="name" type="text" autoComplete="name" placeholder="Juan Dela Cruz" value={fields.name} onChange={setField("name")} disabled={disabled} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "rb-e-name" : undefined} />
+                    {errors.name ? <p className="rb-err" id="rb-e-name">{errors.name}</p> : null}
                   </div>
+                  <div className={`rb-field ${errors.email ? "rb-field--err" : ""}`}>
+                    <label htmlFor="rb-f-email">Email</label>
+                    <input id="rb-f-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={fields.email} onChange={setField("email")} disabled={disabled} required aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "rb-e-email" : undefined} />
+                    {errors.email ? <p className="rb-err" id="rb-e-email">{errors.email}</p> : null}
+                  </div>
+                  <div className={`rb-field ${errors.phone ? "rb-field--err" : ""}`}>
+                    <label htmlFor="rb-f-phone">Phone number</label>
+                    <input id="rb-f-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="09XX XXX XXXX" value={fields.phone} onChange={setField("phone")} disabled={disabled} required aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "rb-e-phone" : undefined} />
+                    {errors.phone ? <p className="rb-err" id="rb-e-phone">{errors.phone}</p> : null}
+                  </div>
+                  <div className={`rb-field ${errors.bike ? "rb-field--err" : ""}`}>
+                    <label htmlFor="rb-f-bike">Preferred Motorcycle</label>
+                    <select id="rb-f-bike" name="bike" value={fields.bike} onChange={setField("bike")} disabled={disabled} required aria-invalid={Boolean(errors.bike)} aria-describedby={errors.bike ? "rb-e-bike" : undefined}>
+                      <option value="" disabled>Choose a bike</option>
+                      {MOTORCYCLES.filter((m) => m.status !== "coming-soon").map((m) => (<option key={m.id} value={m.id}>{m.name}</option>))}
+                      <option value="unsure">Not sure yet</option>
+                    </select>
+                    {errors.bike ? <p className="rb-err" id="rb-e-bike">{errors.bike}</p> : null}
+                  </div>
+                  <div className={`rb-field rb-field--full ${errors.pickupDate || errors.pickupTime ? "rb-field--err" : ""}`}>
+                    <label htmlFor="rb-f-pick">Pickup date &amp; time</label>
+                    <button type="button" id="rb-f-pick" className={`rb-pick ${pickupDate || pickupTime ? "rb-pick--set" : ""}`}
+                      aria-expanded={pickOpen} aria-controls="rb-pick-panel" onClick={() => setPickOpen((v) => !v)} disabled={disabled}>
+                      <span>{pickLabel}</span>
+                      <Icon name="calendar" size={20} />
+                    </button>
+                    {pickOpen ? (
+                      <div className="rb-pick__panel" id="rb-pick-panel">
+                        <div>
+                          <label htmlFor="rb-f-date">Pickup date</label>
+                          <input id="rb-f-date" ref={dateRef} type="date" value={pickupDate}
+                            onChange={(e) => { setPickupDate(e.target.value); clearErr("pickupDate"); }} disabled={disabled} />
+                        </div>
+                        <div>
+                          <label htmlFor="rb-f-time">Pickup time</label>
+                          <input id="rb-f-time" type="time" value={pickupTime}
+                            onChange={(e) => { setPickupTime(e.target.value); clearErr("pickupTime"); }} disabled={disabled} />
+                        </div>
+                      </div>
+                    ) : null}
+                    {errors.pickupDate ? <p className="rb-err">{errors.pickupDate}</p> : null}
+                    {errors.pickupTime ? <p className="rb-err">{errors.pickupTime}</p> : null}
+                  </div>
+                  <div className="rb-field">
+                    <label htmlFor="rb-f-period">Rental period</label>
+                    <input id="rb-f-period" name="period" type="text" placeholder="3 days" value={fields.period} onChange={setField("period")} disabled={disabled} />
+                  </div>
+                  <div className="rb-field">
+                    <label htmlFor="rb-f-fulfil">Pickup or delivery</label>
+                    <select id="rb-f-fulfil" name="handover" value={fulfillment}
+                      onChange={(e) => setFulfillment(e.target.value === "delivery" ? "delivery" : "pickup")} disabled={disabled}>
+                      <option value="pickup">Self pickup — at the shop</option>
+                      <option value="delivery">Delivery — to my address</option>
+                    </select>
+                  </div>
+                  {delivery ? (
+                    <>
+                      <div className="rb-field rb-field--full">
+                        <div className="rb-map rb-map--form">
+                          <DeliveryMap point={dropPin} onPick={onPick} />
+                        </div>
+                        <p className="rb-hint">
+                          {geocoding
+                            ? "Looking up the pinned address…"
+                            : dropPin
+                              ? "Pin set. Tap the map again to move it, then edit the address below if needed."
+                              : "Tap anywhere on the map to drop the delivery pin."}
+                        </p>
+                      </div>
+                      <div className={`rb-field rb-field--full ${errors.address ? "rb-field--err" : ""}`}>
+                        <label htmlFor="rb-f-addr">Delivery address</label>
+                        <input id="rb-f-addr" name="address" type="text" placeholder="House or unit, street, barangay, city" value={fields.address} onChange={setField("address")} disabled={disabled}
+                          aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "rb-e-addr" : "rb-h-addr"} />
+                        {errors.address
+                          ? <p className="rb-err" id="rb-e-addr">{errors.address}</p>
+                          : <p className="rb-hint" id="rb-h-addr">Editable. Tap the map above to drop a pin and fill this in for you.</p>}
+                      </div>
+                    </>
+                  ) : null}
+                  <div className="rb-field rb-field--full">
+                    <label htmlFor="rb-f-destination">Destination</label>
+                    <input id="rb-f-destination" name="destination" type="text" placeholder="e.g. Ternate, Cavite" value={fields.destination} onChange={setField("destination")} disabled={disabled} />
+                  </div>
+                  <div className={`rb-field rb-field--full ${errors.message ? "rb-field--err" : ""}`}>
+                    <label htmlFor="rb-f-msg">Message or question</label>
+                    <textarea id="rb-f-msg" name="message" placeholder="Number of riders, license type, anything you want to ask" value={fields.message} onChange={setField("message")} disabled={disabled} rows={4} required aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "rb-e-msg" : undefined} />
+                    {errors.message ? <p className="rb-err" id="rb-e-msg">{errors.message}</p> : null}
+                  </div>
+                  <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
                 </div>
-              ) : (
-                <button type="submit" className="rb-btn rb-btn--primary">Send Inquiry</button>
-              )}
-            </form>
+                {Object.keys(errors).length > 0 ? (
+                  <p className="rb-form__alert" role="alert">Please fix the highlighted fields before sending.</p>
+                ) : null}
+                <p role="status" aria-live="polite" className="rb-hint">
+                  {status === "error" && note ? `✕ ${note}` : (status === "sending" ? "Sending…" : note)}
+                </p>
+                <button type="submit" className="rb-btn rb-btn--primary" disabled={disabled}>
+                  {status === "sending" ? "Sending…" : "Send Inquiry"}
+                </button>
+              </form>
+            )}
           </Reveal>
         </div>
       </div>
