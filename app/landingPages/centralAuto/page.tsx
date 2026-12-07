@@ -1575,6 +1575,10 @@ function Contact() {
 
 // ===== FOOTER =====
 function Footer() {
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
   return (
     <footer className="cr-footer">
       <div className="cr-wrap">
@@ -1611,7 +1615,7 @@ function Footer() {
           </div>
         </div>
         <div className="cr-copy">
-          <span>© {new Date().getFullYear()} Central Auto. All rights reserved.</span>
+          <span>© {year ?? ""} Central Auto. All rights reserved.</span>
           <span>Open {CONTACT.hours}</span>
         </div>
       </div>
