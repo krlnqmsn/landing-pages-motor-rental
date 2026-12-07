@@ -322,7 +322,7 @@ const CONTACT = {
   address: "FXGG+RPP Visda Apartment, Las Pinas, Metro Manila",
   phone: "09682556584",
   tel: "+639682556584",
-  email: "krelianquimson@gmail.com",
+  email: "mdsouthmotorental@gmail.com",
   facebook: "https://www.facebook.com/share/1EKVeXWtom/?mibextid=wwXIfr",
   hours: [
     { day: "Monday to Friday", time: "7 AM–10 PM" },
