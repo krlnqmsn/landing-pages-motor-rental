@@ -4,19 +4,22 @@
 import "leaflet/dist/leaflet.css";
 import { divIcon } from "leaflet";
 import { MapContainer, Marker, Popup, TileLayer, ZoomControl } from "react-leaflet";
+//
+const SHOP: [number, number] = [14.47709814876531, 120.97684602701192];
 
-const SHOP: [number, number] = [14.4465, 120.986];
-
+/* Teardrop pin with the M&D South monogram set in type (no image asset needed). */
 const pinIcon = divIcon({
   className: "rb-pin",
   html:
-    '<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true" focusable="false">' +
-    '<path d="M15 38S28 23 28 13.5A13 13 0 1 0 2 13.5C2 23 15 38 15 38Z" fill="#C40306" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' +
-    '<circle cx="15" cy="13.5" r="4.5" fill="#fff"/>' +
+    '<svg width="48" height="60" viewBox="0 0 48 60" aria-hidden="true" focusable="false">' +
+    '<path d="M24 58S44 37 44 22A20 20 0 1 0 4 22C4 37 24 58 24 58Z" fill="#C40306" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="24" cy="22" r="14" fill="#fff"/>' +
+    '<text x="24" y="23" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="9" font-weight="900" fill="#C40306">M&amp;D</text>' +
+    '<text x="24" y="31" text-anchor="middle" font-family="Arial, sans-serif" font-size="5" font-weight="700" letter-spacing=".8" fill="#C40306">SOUTH</text>' +
     "</svg>",
-  iconSize: [30, 40],
-  iconAnchor: [15, 39],
-  popupAnchor: [0, -34],
+  iconSize: [48, 60],
+  iconAnchor: [24, 59],
+  popupAnchor: [0, -52],
 });
 
 export default function ContactMap() {
@@ -25,9 +28,10 @@ export default function ContactMap() {
       className="rb-map__canvas"
       center={SHOP}
       zoom={15}
-      scrollWheelZoom={false}
+      /* Wheel over the map zooms it; the page scrolls whenever the cursor is elsewhere. */
+      scrollWheelZoom
       zoomControl={false}
-      aria-label="Map showing the M&D South pickup location on Alabang–Zapote Road, Las Piñas City"
+      aria-label="Map centered on the M&D South MotoRental pickup location, Visda Apartment, Las Piñas, Metro Manila"
     >
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -38,9 +42,9 @@ export default function ContactMap() {
         <Popup>
           <b>M&amp;D South MotoRental</b>
           <br />
-          Unit 1, Alabang–Zapote Road
+          FXGG+RPP Visda Apartment
           <br />
-          Las Piñas City 1740
+          Las Piñas, Metro Manila
         </Popup>
       </Marker>
     </MapContainer>

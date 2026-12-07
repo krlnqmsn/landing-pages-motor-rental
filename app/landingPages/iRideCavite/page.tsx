@@ -22,7 +22,7 @@ const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "700"], variab
 // ============================================================
 
 // ===== LOGO =====
-const LOGO = { label: "Brand logo (navbar, footer, favicon)", url: "https://scontent.fmnl17-4.fna.fbcdn.net/v/t39.30808-6/810184176_122138783691175809_4290843895691667095_n.jpg?stp=cp6_dst-jpg_tt6&cstp=mx1254x1254&ctp=s1254x1254&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=TUE7lEuEhe4Q7kNvwGpx_TH&_nc_oc=AdpN6iNyg27I4J__JakcFslOpFVjUajqyVeZWFWGOMgot_jYCjf2j3caVhsTCX7r3EU&_nc_zt=23&_nc_ht=scontent.fmnl17-4.fna&_nc_gid=CnH-0DwToGCzFalM3dp_oQ&_nc_ss=7b389&oh=00_AQVgALA-YIcVKS37-_5pq-Jj7LNO5JgeMVB4zsKfOSigwg&oe=6B12B7BC" };
+const LOGO = { label: "Brand logo (navbar, footer, favicon)", url: "https://scontent.fmnl17-4.fna.fbcdn.net/v/t39.30808-6/810184176_122138783691175809_4290843895691667095_n.jpg?stp=cp6_dst-jpg_tt6&cstp=mx1254x1254&ctp=s1254x1254&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeHym8vBVNhkNj9d1WTLhyATfU5esMXhlJR9Tl6wxeGUlJi0_2QzF3qa82wxddG0yavjUI52byNC4fUKbeTtUviC&_nc_ohc=v5dv1FAz80oQ7kNvwG_ykhp&_nc_oc=Adp-v0daN0WVpBdcunjHhw9ZO9WXJHjn8Rz64YUov0pT5sJ-_IXsg0BLkzmvCPItZw0&_nc_zt=23&_nc_ht=scontent.fmnl17-4.fna&_nc_gid=3BD64u9O-8z3Bpp-mirgjQ&_nc_ss=7b3a8&oh=00_AQUV2PTs7B8XjK-j6d_kdz_Dq9ZtYoIkAPqNsS2R1Bd2Hw&oe=6B1C2A7C" };
 
 // ===== SITE IMAGES ===== (Unsplash photo-page IDs from search results; the helper builds the image URL. Paste any full image URL instead to swap.)
 const unsplash = (id: string) => `https://unsplash.com/photos/${id}/download?force=true&w=1400`;
