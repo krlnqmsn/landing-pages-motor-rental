@@ -1590,7 +1590,7 @@ function Contact() {
     }
     inquiryParams.set("destination", fields.destination.trim());
     inquiryParams.set("message", fields.message.trim());
-    const viewLink = `http://localhost:3000/guest/m&dSouthInquiry?${inquiryParams.toString()}`;
+    const viewLink = `https://preview-motor-rental.vercel.app/guest/m&dSouthInquiry?${inquiryParams.toString()}`;
 
     const rows: [string, string][] = [
       ["Name", fields.name.trim()],
