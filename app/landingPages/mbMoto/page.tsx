@@ -22,7 +22,7 @@ const body = Inter({ subsets: ["latin"], variable: "--mr-body", fallback: ["Helv
 // ===== LOGO =====
 const LOGO = {
   label: "Brand logo (loader, navbar, footer, favicon)",
-  url: "https://scontent.fmnl17-2.fna.fbcdn.net/v/t39.30808-6/409174269_2732790590206122_8106386537605981124_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1200&ctp=s1200x1200&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=f9Xh9haOhMAQ7kNvwGvROp-&_nc_oc=AdprwOppT8yZP6FAA7qq7xWivr5nD2yyPsHYDemuXj3sDTzHmbWih2nLapt-4Z1uWVQ&_nc_zt=23&_nc_ht=scontent.fmnl17-2.fna&_nc_gid=8m_Vo7yjBy3bxHCM2IvzXQ&_nc_ss=7b3a8&oh=00_AQVGYPjOvGmOK_eQv6VFsEdy211IbLzPq1SkI-BNuaXvkw&oe=6B15665E",
+  url: "https://scontent.fmnl17-2.fna.fbcdn.net/v/t39.30808-6/409174269_2732790590206122_8106386537605981124_n.jpg?stp=dst-jpg_tt6&cstp=mx1200x1200&ctp=s1200x1200&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeHnoaTPFgp9KtTMxGeWL5DqvhDjXnaBc8G-EONedoFzwSPwY4tMerHBqdacsouMPYN0LOUXWom610IAOXyI-oJL&_nc_ohc=tz33VFFE618Q7kNvwFNP1xx&_nc_oc=AdoCalxovdWoUNnrsVmKy78mLny0F548whvkFlVwaBMCX6qJP_vwJ9PQb2bgJgfD3oc&_nc_zt=23&_nc_ht=scontent.fmnl17-2.fna&_nc_gid=Qmh9fNs7gLC4OgIB0YXZig&_nc_ss=7b3a8&oh=00_AQWHbWpwSzMG6gLTShJ1WYuQQqJxIefBG9WfZnKrC4llcQ&oe=6B1C361E",
 };
 // ===== SITE IMAGES ===== (Unsplash photo IDs from search results; swap freely)
 const SITE_IMAGES = {
