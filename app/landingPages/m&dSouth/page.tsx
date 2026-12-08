@@ -60,16 +60,21 @@ interface Motorcycle {
   img: string;
   alt: string;
 }
-interface RateRow {
-  category: Category;
+interface QuickRate {
   label: string;
-  bikes: string;
+  h12: number;
+  h24: number;
+}
+interface DepositTier {
+  period: string;
+  amount: number;
+  note: string;
+}
+interface RateRow {
+  label: string;
   daily: number;
-  weekly: number;
-  weeklySave: number;
-  monthly: number;
-  monthlySave: number;
-  deposit: number;
+  discount: string;
+  deposits: DepositTier[];
 }
 interface Addon { name: string; price: string }
 interface Policy { title: string; text: string }
@@ -316,39 +321,91 @@ const MOTORCYCLES: Motorcycle[] = [
   },
 ];
 
+const QUICK_RATES: QuickRate[] = [
+  { label: "Click", h12: 500, h24: 700 },
+  { label: "PCX and Aerox", h12: 800, h24: 1000 },
+  { label: "Peek Season / In demand", h12: 900, h24: 1200 },
+];
+
 const RATES: RateRow[] = [
-  { category: "daily-scooter", label: "Daily Scooter", bikes: "Click 125 V3", daily: 500, weekly: 3000, weeklySave: 500, monthly: 10500, monthlySave: 4500, deposit: 3000 },
-  { category: "comfort-scooter", label: "Comfort Scooter", bikes: "PCX 160", daily: 700, weekly: 4500, weeklySave: 400, monthly: 15000, monthlySave: 6000, deposit: 3000 },
-  { category: "sport-scooter", label: "Sport Scooter", bikes: "Aerox 155", daily: 700, weekly: 4500, weeklySave: 400, monthly: 15000, monthlySave: 6000, deposit: 3000 },
+  {
+    label: "Click 125",
+    daily: 700,
+    discount: "Weekly and Monthly — 10% off discount",
+    deposits: [
+      { period: "Daily", amount: 250, note: "No down payment needed" },
+      { period: "Weekly", amount: 500, note: "50% down payment" },
+      { period: "Monthly", amount: 1000, note: "50% down payment" },
+    ],
+  },
+  {
+    label: "PCX and Aerox",
+    daily: 1000,
+    discount: "Weekly and Monthly — 10% off discount",
+    deposits: [
+      { period: "Daily", amount: 250, note: "No down payment needed" },
+      { period: "Weekly", amount: 1000, note: "50% down payment" },
+      { period: "Monthly", amount: 1500, note: "50% down payment" },
+    ],
+  },
 ];
 
 const INCLUSIONS: string[] = [
-  "2 standard helmets",
-  "2 disposable raincoats",
-  "Phone plastic cover",
-  "Phone holder",
+  "1–2 helmets (depending on unit availability)",
+  "Motorcycle key",
+  "OR/CR copy",
+  "Basic motorcycle safety inspection",
+  "Free phone holder",
+  "Free 2 disposable raincoats",
+  "Free phone plastic cover for rainy weather",
 ];
 
 const ADDONS: Addon[] = [
-  { name: "Extra helmet (passenger)", price: "₱50 / day" },
-  { name: "Top box", price: "₱100 / day" },
-  { name: "Delivery or pickup, nearby cities", price: "₱300 one way" },
-  { name: "Early pickup before 8 AM", price: "₱200" },
+  { name: "Couple Waterproof Raincoat Jacket and Pants", price: "₱180" },
+  { name: "Couple Waterproof Thickened Poncho Raincoat", price: "₱200" },
 ];
 
 const POLICIES: Policy[] = [
-  { title: "Fuel", text: "Return the Motorcycle with the same fuel level you started with. If it comes back lower, we refill it and charge the fuel plus a flat ₱120." },
-  { title: "Late return", text: "One hour grace. After that it is ₱100 per hour on scooters and underbones, ₱250 per hour on big Motorcycles, never more than the daily rate." },
-  { title: "Extra distance", text: "Kilometers over the daily limit are ₱5 each, counted at return." },
+  { title: "Fuel", text: "Fuel is not included in the rental fee. All motorcycles must be returned with the same fuel level as upon pickup. A fixed charge of ₱100 per missing fuel bar will apply upon return." },
+  { title: "Late return", text: "Late returns are subject to a charge of ₱150 per hour beyond the agreed return time. Approved rental extensions are subject to an additional ₱200 extension fee, plus the applicable rental rate. All extensions must be approved by M&D South Motorental and are subject to availability." },
+  { title: "Provincial charge", text: "Provincial charges apply to destinations outside our standard service area. Rates depend on the destination, distance, motorcycle type, and rental duration. All provincial trips and destinations must be declared and approved before pickup. Additional charges may apply for unapproved destination changes." },
+  { title: "Relocation", text: "Unauthorized relocation or destination changes without prior approval are subject to a charge of ₱5 per kilometer, calculated from the originally approved destination to the unauthorized destination. All destination changes must be reported to and approved by M&D South Motorental." },
 ];
 
 const REQUIREMENTS: Requirement[] = [
-  { title: "Valid driver’s license", text: "Philippine or international license with a motorcycle restriction code. Minimum age 18 for scooters and underbones, 21 for big Motorcycles with 1 year of riding." },
-  { title: "One government ID", text: "A second valid ID besides your license: UMID, PhilSys, passport or postal ID. We keep a photo, not the original." },
-  { title: "Passport for foreign guests", text: "Bring your passport and the name of the hotel or address where you are staying." },
-  { title: "Security deposit", text: "₱3,000 for scooters and underbones, ₱10,000 for big Motorcycles. Refunded in full after inspection at return, the same day by cash or GCash." },
-  { title: "Payment", text: "Rental fee is paid at pickup. We accept cash, GCash, Maya and bank transfer." },
-  { title: "Return condition", text: "Same fuel level, no new damage, helmet and keys returned on time. Lost keys or helmets are charged at replacement cost." },
+  { title: "Valid Driver’s License", text: "Must have a valid Philippine or international driver’s license with a motorcycle restriction. Minimum age 18 above." },
+  { title: "One Government ID", text: "Submit one valid government-issued ID in addition to your driver’s license. Please refer below for acceptable IDs." },
+  { title: "Passport for Foreign Guests", text: "Foreign renters must provide a valid passport and their accommodation details. See below Foreign Nationals Section." },
+  { title: "Security Deposit", text: "A refundable security deposit is required and will be returned after the unit passes inspection." },
+  { title: "Rental Payment", text: "Full rental payment is required upon pickup. We accept Cash, GCash, Maya, and Bank transfer." },
+  { title: "Return Condition", text: "Return the motorcycle on time, with the same fuel level and no new damage. All keys and accessories must be returned." },
+];
+
+const ACCEPTABLE_IDS: string[] = [
+  "National ID",
+  "SSS ID",
+  "Passport",
+  "Company ID",
+  "Valid Student ID",
+  "NBI Clearance",
+  "Postal ID",
+  "UMID",
+];
+
+const FOREIGN_REQUIREMENTS: { title: string; text: string }[] = [
+  { title: "Passport", text: "A valid passport with at least six months of validity left before your trip." },
+  { title: "Driver’s License", text: "A foreign license with a motorcycle restriction, or an International Driving Permit." },
+  { title: "Hotel Booking", text: "A confirmed accommodation booking covering the dates of your rental." },
+  { title: "Flight Ticket", text: "A confirmed return or onward flight ticket showing your departure date." },
+];
+
+const RENTAL_PERIODS: string[] = [
+  "12 hours",
+  "24 hours",
+  "48 hours",
+  "3 days – 5 days",
+  "7 days",
+  "25 days",
 ];
 
 const WHY: WhyItem[] = [
@@ -609,6 +666,12 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-prices dd small{display:block;font-family:var(--rb-fb);font-weight:700;font-size:var(--rb-t12);letter-spacing:0;color:var(--rb-red)}
 .rb-receipt__dep{font-size:var(--rb-t14)}
 .rb-receipt__foot{margin-top:var(--rb-s4);display:flex;flex-direction:column;gap:var(--rb-s3)}
+.rb-quickrates{width:100%;border-collapse:collapse;margin-bottom:var(--rb-s4);font-size:var(--rb-t14)}
+.rb-quickrates th,.rb-quickrates td{padding-block:var(--rb-s2);border-bottom:1px dashed var(--rb-line)}
+.rb-quickrates thead th{font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t12);text-transform:uppercase;letter-spacing:.04em;color:var(--rb-mute);text-align:right}
+.rb-quickrates thead th:first-child{text-align:left}
+.rb-quickrates tbody th{font-family:var(--rb-fd);font-weight:700;text-align:left}
+.rb-quickrates td{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .rb-barcode{height:40px;background:repeating-linear-gradient(90deg,var(--rb-ink) 0 2px,transparent 2px 5px,var(--rb-ink) 5px 6px,transparent 6px 10px,var(--rb-ink) 10px 13px,transparent 13px 16px)}
 .rb-rates__side{grid-column:1/-1;display:grid;gap:var(--rb-s4);align-content:start}
 .rb-policy{grid-column:1/-1}
@@ -636,6 +699,26 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-req h3{margin-bottom:var(--rb-s1)}
 .rb-req p{font-size:var(--rb-t14);color:var(--rb-mute-dark)}
 .rb-req__lead{grid-column:1/-1}
+.rb-ref{display:grid;grid-template-columns:1fr;gap:var(--rb-s4);margin-top:var(--rb-s4)}
+.rb-ref__col{display:flex;flex-direction:column;gap:var(--rb-s3);padding:var(--rb-s4);color:#fff;background:var(--rb-black);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.rb-ref__head{display:flex;align-items:center;gap:var(--rb-s2);padding-bottom:var(--rb-s3);border-bottom:1px solid rgba(255,255,255,.16)}
+.rb-ref__icon{display:grid;place-items:center;flex:none;width:32px;height:32px;background:var(--rb-red);color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.rb-ref__head h3{font-size:var(--rb-t14);letter-spacing:.02em;text-transform:uppercase;line-height:1.2}
+.rb-ref__count{margin-left:auto;flex:none;padding:2px var(--rb-s2);font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t12);color:var(--rb-mute-dark);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);white-space:nowrap}
+.rb-ref__list{display:grid;grid-template-columns:1fr 1fr;gap:var(--rb-s2) var(--rb-s3)}
+.rb-ref__list li{display:flex;gap:var(--rb-s2);align-items:center;font-size:clamp(1rem,3.2vw,1.25rem);line-height:1.35;color:#fff}
+.rb-ref__list .rb-ic{flex:none;color:var(--rb-red-hi)}
+.rb-ref__desc{font-size:var(--rb-t14);line-height:1.5;color:var(--rb-mute-dark)}
+.rb-ref__list--ids li{font-family:var(--rb-fd);font-weight:700;font-size:clamp(1.125rem,3vw,1.5rem);letter-spacing:-.01em;line-height:1}
+.rb-ref__list--detail{grid-template-columns:1fr;gap:var(--rb-s2)}
+.rb-ref__list--detail li{align-items:flex-start;padding-block:var(--rb-s2);border-bottom:1px solid rgba(255,255,255,.12)}
+.rb-ref__list--detail li:first-child{padding-top:0}
+.rb-ref__list--detail li:last-child{padding-bottom:0;border-bottom:0}
+.rb-ref__list--detail .rb-ic{margin-top:2px}
+.rb-ref__list--detail b{display:block;margin-bottom:2px;font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14);line-height:1.3}
+.rb-ref__list--detail p{font-size:var(--rb-t12);line-height:1.45;color:var(--rb-mute-dark)}
+.rb-ref__note{margin-top:auto;padding-top:var(--rb-s3);border-top:1px solid rgba(255,255,255,.14);font-size:var(--rb-t14);line-height:1.5;color:var(--rb-mute-dark)}
+.rb-ref__note b{color:#fff}
 
 /* why us */
 .rb-why{align-items:stretch}
@@ -796,6 +879,9 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
   .rb-ticket{grid-template-columns:260px 1fr}
   .rb-ticket__stub{border-bottom:0;border-right:2px dashed rgba(255,255,255,.7)}
   .rb-ticket__list{grid-template-columns:1fr 1fr;column-gap:var(--rb-s5);padding:var(--rb-s5)}
+  .rb-ref{grid-template-columns:1fr 1fr;gap:var(--rb-s4)}
+  .rb-ref__col{padding:var(--rb-s5)}
+  .rb-ref__list--ids{gap:var(--rb-s3) var(--rb-s4)}
 }
 
 /* desktop */
@@ -814,7 +900,8 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
   .rb-card{flex-basis:340px}
   .rb-receipt{grid-column:1/8;margin-bottom:0;padding:var(--rb-s6)}
   .rb-rates__side{grid-column:8/-1}
-  .rb-policy{grid-column:1/8;margin-top:var(--rb-s5)}
+  .rb-policy{grid-column:1/-1;margin-top:var(--rb-s5)}
+  .rb-policy dl{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,auto);grid-auto-flow:column;column-gap:var(--rb-s6);row-gap:var(--rb-s4);align-items:start}
   .rb-why__hero{grid-column:1/6;min-height:520px;padding:var(--rb-s6)}
   .rb-why__list{grid-column:7/-1;align-content:start}
   .rb-steps ol{grid-template-columns:repeat(4,1fr);gap:var(--rb-s5)}
@@ -1330,25 +1417,37 @@ function Rates() {
     <section id="rates" className="rb-sec" aria-labelledby="rb-rates-title">
       <div className="rb-wrap">
         <SectionHeader num="02" label="Rates" title="What you pay, line by line."
-          intro="Prices in Philippine pesos. The rate card is the same for everyone, tourists and locals." />
+          intro="Rates are in Philippine pesos. The illustration card was applicable for locals and tourists." />
         <div className="rb-grid rb-rates">
           <Reveal className="rb-receipt">
             <div className="rb-receipt__head">
               <div>
                 <b id="rb-rates-title">M&amp;D South MotoRental</b>
-                <span className="rb-small rb-muted">Rental rate card, Las Piñas City</span>
+                <span className="rb-small rb-muted">Las Piñas City</span>
               </div>
               <Icon name="license" size={32} />
             </div>
+            <h3 className="rb-h3">Rates</h3>
+            <table className="rb-quickrates">
+              <thead>
+                <tr><th scope="col">Motorcycle</th><th scope="col">12 hours</th><th scope="col">24 hours</th></tr>
+              </thead>
+              <tbody>
+                {QUICK_RATES.map((q) => (
+                  <tr key={q.label}><th scope="row">{q.label}</th><td>{peso(q.h12)}</td><td>{peso(q.h24)}</td></tr>
+                ))}
+              </tbody>
+            </table>
             {RATES.map((r) => (
-              <div key={r.category} className="rb-receipt__row">
-                <h3 className="rb-h3">{r.label} <span>{r.bikes}</span></h3>
+              <div key={r.label} className="rb-receipt__row">
+                <h3 className="rb-h3">{r.label} <span>Daily {peso(r.daily)} per day</span></h3>
+                <p className="rb-receipt__dep">{r.discount}</p>
+                <p className="rb-receipt__dep"><b>Security deposit</b></p>
                 <dl className="rb-prices">
-                  <div><dt>Daily</dt><dd>{peso(r.daily)}</dd></div>
-                  <div><dt>Weekly</dt><dd>{peso(r.weekly)}<small>Save {peso(r.weeklySave)}</small></dd></div>
-                  <div><dt>Monthly</dt><dd>{peso(r.monthly)}<small>Save {peso(r.monthlySave)}</small></dd></div>
+                  {r.deposits.map((d) => (
+                    <div key={d.period}><dt>{d.period}</dt><dd>{peso(d.amount)}<small>{d.note}</small></dd></div>
+                  ))}
                 </dl>
-                <p className="rb-receipt__dep">Security deposit <b>{peso(r.deposit)}</b>, refundable</p>
               </div>
             ))}
             <div className="rb-receipt__foot">
@@ -1359,19 +1458,20 @@ function Rates() {
           <div className="rb-rates__side">
             <Reveal className="rb-incl" delay={1}>
               <h3 className="rb-h3 rb-incl__head">Inclusions</h3>
-              <p className="rb-incl__sub">Every rental comes with these at no extra cost. Count them at pickup and hand them back with the Motorcycle.</p>
+              <p className="rb-incl__sub">All inclusions must be returned in good condition after the rental period. Missing, lost, or damaged items will be subject to corresponding replacement or designated charges.</p>
               <ul>{INCLUSIONS.map((i) => (<li key={i}><Icon name="check" size={20} />{i}</li>))}</ul>
               <Image className="rb-incl__img" src={IMAGES.inclusion} width={1584} height={672}
-                alt="What comes with every rental: two standard helmets, two disposable raincoats, a phone plastic cover and a phone holder"
+                alt="What comes with every rental: helmets, motorcycle key, OR/CR copy, phone holder, disposable raincoats and a phone plastic cover"
                 sizes="(min-width:1024px) 380px, 100vw" loading="lazy" />
             </Reveal>
             <Reveal className="rb-addons" delay={2}>
               <h3 className="rb-h3">Optional add-ons</h3>
               <ul>{ADDONS.map((a) => (<li key={a.name}><span>{a.name}</span><b>{a.price}</b></li>))}</ul>
+              <p className="rb-small rb-muted">One-time payment only.</p>
             </Reveal>
           </div>
           <Reveal className="rb-policy" delay={1}>
-            <h3 className="rb-h3">Fuel, late return and distance</h3>
+            <h3 className="rb-h3">Rental policies</h3>
             <dl>{POLICIES.map((p) => (<div key={p.title}><dt>{p.title}</dt><dd>{p.text}</dd></div>))}</dl>
           </Reveal>
         </div>
@@ -1385,7 +1485,7 @@ function Requirements() {
     <section id="requirements" className="rb-sec rb-paper" aria-labelledby="rb-req-title">
       <div className="rb-wrap">
         <SectionHeader num="03" label="Requirements" title="Bring these and you are set."
-          intro="Print this list or screenshot it. Everything below is checked at pickup, and takes about 15 minutes." />
+          intro="Our rental requirements ensure a safe, smooth, and hassle-free booking experience. All renters are expected to comply with our rental policies and verification process before vehicle release. Submit all required details through our official Facebook Business Page Messenger; your submission will be reviewed within 15 minutes, after which a booking confirmation will be sent." />
         <Reveal>
           <div className="rb-ticket">
             <div className="rb-ticket__stub">
@@ -1396,12 +1496,39 @@ function Requirements() {
             <ol className="rb-ticket__list">
               {REQUIREMENTS.map((r, i) => (
                 <li key={r.title} className="rb-req">
-                  <span className="rb-req__n">{i + 1}</span>
+                  <span className="rb-req__n ms-2">{i + 1}</span>
                   <div><h3 className="rb-h3">{r.title}</h3><p>{r.text}</p></div>
                 </li>
               ))}
-            </ol>
+                        </ol>
           </div>
+        </Reveal>
+        <Reveal className="rb-ref" delay={1}>
+          <div className="rb-ref__col">
+                <div className="rb-ref__head">
+                  <span className="rb-ref__icon"><Icon name="license" size={20} /></span>
+                  <h3 className="rb-h3">Acceptable IDs</h3>
+                  <span className="rb-ref__count">{ACCEPTABLE_IDS.length} accepted</span>
+                </div>
+                <p className="rb-ref__desc">Any one of these government-issued IDs is accepted as your valid ID. The original physical card is required, it must still be valid and not expired, and the name must match the one on your driver’s license.</p>
+                <ul className="rb-ref__list rb-ref__list--ids">
+                  {ACCEPTABLE_IDS.map((id) => (<li key={id}><Icon name="check" size={20} />{id}</li>))}
+                </ul>
+                <p className="rb-ref__note">You must surrender <b>one (1) valid ID</b> for the duration of the rental period.</p>
+              </div>
+              <div className="rb-ref__col">
+                <div className="rb-ref__head">
+                  <span className="rb-ref__icon"><Icon name="pin" size={20} /></span>
+                  <h3 className="rb-h3">For foreign nationals</h3>
+                  <span className="rb-ref__count">{FOREIGN_REQUIREMENTS.length} required</span>
+                </div>
+                <ul className="rb-ref__list rb-ref__list--detail">
+                  {FOREIGN_REQUIREMENTS.map((r) => (
+                    <li key={r.title}><Icon name="check" size={18} /><div><b>{r.title}</b><p>{r.text}</p></div></li>
+                  ))}
+                </ul>
+                <p className="rb-ref__note">Please provide <b>all four (4) requirements</b> for the duration of the rental.</p>
+              </div>
         </Reveal>
       </div>
     </section>
@@ -1678,7 +1805,7 @@ function Contact() {
 
     if (!CONFIGURED) {
       setStatus("error");
-      setNote(`The form isn't configured — add NEXT_PUBLIC_PUBLIC_ID, NEXT_PUBLIC_SERVICE_ID and NEXT_PUBLIC_TEMPLATE_ID. Meanwhile, email me at ${INQUIRY_EMAIL}.`);
+      setNote(`The form isn't configured — add NEXT_PUBLIC_PUBLIC_ID, NEXT_PUBLIC_SERVICE_ID and NEXT_PUBLIC_TEMPLATE_ID. Meanwhile, email me at ${CONTACT.email}.`);
       return;
     }
 
@@ -1705,41 +1832,87 @@ function Contact() {
     inquiryParams.set("message", fields.message.trim());
     const viewLink = `https://preview-motor-rental.vercel.app/guest/m&dSouthInquiry?${inquiryParams.toString()}`;
 
-    const rows: [string, string][] = [
-      ["Name", fields.name.trim()],
-      ["Email", fields.email.trim()],
-      ["Phone", fields.phone.trim()],
-      ["Motorcycle", bikeLabel],
-      ["Pickup date", pickupDate ? fmtDate(pickupDate) : "-"],
-      ["Pickup time", pickupTime ? fmtTime(pickupTime) : "-"],
-      ["Rental period", fields.period.trim() || "-"],
-      ["Handover", delivery ? "Delivery" : "Self pickup at the shop"],
-    ];
-    if (delivery) {
-      rows.push(["Delivery address", fields.address.trim() || "-"]);
-      if (dropPin) rows.push(["Pinned location", `${dropPin.lat.toFixed(5)}, ${dropPin.lng.toFixed(5)}`]);
-    }
-    rows.push(["Destination", fields.destination.trim() || "-"]);
-    rows.push(["Message", fields.message.trim() || "-"]);
+    const pinned = dropPin ? `${dropPin.lat.toFixed(5)}, ${dropPin.lng.toFixed(5)}` : "";
 
-    const tableRows = rows
-      .map(([label, value]) => `<tr><td style="padding:8px 12px;font-weight:700;color:#8F0205;vertical-align:top;white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:8px 12px;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td></tr>`)
-      .join("");
+    /* Grouped so the notification reads as bold-labelled bullets instead of a table. */
+    const sections: { title: string; items?: [string, string][]; note?: string }[] = [
+      {
+        title: "Customer Information",
+        items: [
+          ["Name", fields.name.trim()],
+          ["Email", fields.email.trim()],
+          ["Phone", fields.phone.trim()],
+        ],
+      },
+      {
+        title: "Rental Details",
+        items: [
+          ["Motorcycle", bikeLabel],
+          ["Pickup Date", pickupDate ? fmtDate(pickupDate) : "-"],
+          ["Pickup Time", pickupTime ? fmtTime(pickupTime) : "-"],
+          ["Rental Period", fields.period.trim() || "-"],
+          ["Destination", fields.destination.trim() || "-"],
+        ],
+      },
+      {
+        title: "Pickup & Delivery Information",
+        items: delivery
+          ? [
+              ["Handover Method", "Delivery"],
+              ["Delivery Address", fields.address.trim() || "-"],
+              ...(pinned ? [["Pinned Location", pinned] as [string, string]] : []),
+            ]
+          : [["Handover Method", "Self pickup at the shop"]],
+      },
+      { title: "Additional Message", note: fields.message.trim() || "-" },
+    ];
+
+    const sectionHtml = sections
+      .map((s) => {
+        const heading = `<h2 style="margin:22px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8F0205;">${escapeHtml(s.title)}</h2>`;
+        const list = s.items?.length
+          ? `<ul style="margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.6;">${s.items
+              .map(([label, value]) => `<li style="margin:0 0 6px;"><b>${escapeHtml(label)}:</b> ${escapeHtml(value).replace(/\n/g, "<br/>")}</li>`)
+              .join("")}</ul>`
+          : "";
+        const note = s.note
+          ? `<p style="margin:0;padding:10px 12px;border-left:3px solid #C40306;background:#F7F2F1;font-size:14px;line-height:1.6;">${escapeHtml(s.note).replace(/\n/g, "<br/>")}</p>`
+          : "";
+        return heading + list + note;
+      })
+      .join("\n");
     const htmlMessage = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F7F2F1;font-family:Arial,Helvetica,sans-serif;color:#1B1212;">
 <div style="max-width:620px;margin:0 auto;padding:24px;">
-  <div style="background:#C40306;color:#fff;padding:16px 20px;font-size:20px;font-weight:800;">New Inquiry — M&D South MotoRental</div>
-  <div style="background:#fff;padding:20px;border:1px solid #E2D3D2;">
-    <p style="margin:0 0 12px;">A new inquiry was submitted through the website form.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:14px;">${tableRows}</table>
-    <p style="margin:16px 0 0;"><a href="${viewLink}" style="display:inline-block;background:#C40306;color:#fff;padding:10px 16px;text-decoration:none;font-weight:700;">View inquiry</a></p>
-    <p style="margin:10px 0 0;font-size:12px;color:#5C4B4B;word-break:break-all;">Or open: <a href="${viewLink}" style="color:#C40306;">${escapeHtml(viewLink)}</a></p>
+  <div style="background:#C40306;color:#fff;padding:16px 20px;">
+    <p style="margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;">New Motorcycle Rental Inquiry</p>
   </div>
-  <p style="font-size:12px;color:#5C4B4B;margin:12px 0 0;">Reply to this email to reach the customer at ${escapeHtml(fields.email.trim())}.</p>
+  <div style="background:#fff;padding:20px;border:1px solid #E2D3D2;">
+    <p style="margin:0;font-size:14px;">A customer has submitted a motorcycle rental inquiry through your website. Below are the customer's contact information, preferred motorcycle, rental schedule, and delivery details. Please review the information and contact the customer for further coordination.</p>
+    ${sectionHtml}
+    <p style="margin:20px 0 0;"><a href="${viewLink}" style="display:inline-block;background:#C40306;color:#fff;padding:10px 16px;text-decoration:none;font-weight:700;">View Inquiry</a></p>
+    <p style="margin:10px 0 0;font-size:12px;color:#5C4B4B;word-break:break-all;">Or open: <a href="${viewLink}" style="color:#C40306;">${escapeHtml(viewLink)}</a></p>
+    <p style="margin:16px 0 0;padding-top:12px;border-top:1px solid #E2D3D2;font-size:12px;color:#5C4B4B;">This is an automated notification from your motorcycle rental website. Please review the inquiry and contact the customer regarding availability and booking confirmation.</p>
+  </div>
 </div>
 </body></html>`;
 
     // Plain-text fallback so the default EmailJS template ({{message}}) never shows raw HTML tags.
-    const message = rows.map(([label, value]) => `${label}: ${value}`).join("\n") + `\n\nView inquiry: ${viewLink}`;
+    const message =
+      [
+        "NEW MOTORCYCLE RENTAL INQUIRY",
+        "",
+        "A customer has submitted a motorcycle rental inquiry through your website. Below are the customer's contact information, preferred motorcycle, rental schedule, and delivery details. Please review the information and contact the customer for further coordination.",
+        "",
+        ...sections.flatMap((s) => [
+          s.title.toUpperCase(),
+          ...(s.items ?? []).map(([label, value]) => `• ${label}: ${value}`),
+          ...(s.note ? [s.note] : []),
+          "",
+        ]),
+        `View Inquiry: ${viewLink}`,
+        "",
+        "This is an automated notification from your motorcycle rental website. Please review the inquiry and contact the customer regarding availability and booking confirmation.",
+      ].join("\n");
 
     try {
       await emailjs.send(
@@ -1752,7 +1925,7 @@ function Contact() {
           reply_to: fields.email.trim(),
           to_email: INQUIRY_EMAIL,
           to_name: "M&D South MotoRental",
-          subject: `New message from ${fields.name.trim()} — M&D South MotoRental`,
+          subject: `New Motorcycle Rental Inquiry – ${bikeLabel}`,
           message,
           html_message: htmlMessage,
           view_link: viewLink,
@@ -1778,8 +1951,8 @@ function Contact() {
       setStatus("error");
       setNote(
         detail
-          ? `Couldn't send (${detail}). Please email me at ${INQUIRY_EMAIL}.`
-          : `Something went wrong. Please email me at ${INQUIRY_EMAIL}.`
+          ? `Couldn't send (${detail}). Please email me at ${CONTACT.email}.`
+          : `Something went wrong. Please email me at ${CONTACT.email}.`
       );
     }
   };
@@ -1825,7 +1998,7 @@ function Contact() {
               >
                 <span className="rb-sent__icon"><Icon name="check" size={30} /></span>
                 <h3 className="rb-h3">Thank you — your inquiry was sent</h3>
-                <p>Your details reached {INQUIRY_EMAIL}. We reply with the rate, deposit and a pickup time. Nothing was charged online.</p>
+                <p>Your details reached {CONTACT.email}. We reply with the rate, deposit and a pickup time. Nothing was charged online.</p>
                 <button type="button" className="rb-btn rb-btn--primary" onClick={() => { setStatus("idle"); setNote(""); }}>
                   Send another inquiry
                 </button>
@@ -1890,14 +2063,17 @@ function Contact() {
                   </div>
                   <div className="rb-field">
                     <label htmlFor="rb-f-period">Rental period</label>
-                    <input id="rb-f-period" name="period" type="text" placeholder="3 days" value={fields.period} onChange={setField("period")} disabled={disabled} />
+                    <select id="rb-f-period" name="period" value={fields.period} onChange={setField("period")} disabled={disabled}>
+                      <option value="">Select a rental period</option>
+                      {RENTAL_PERIODS.map((p) => (<option key={p} value={p}>{p}</option>))}
+                    </select>
                   </div>
                   <div className="rb-field">
                     <label htmlFor="rb-f-fulfil">Pickup or delivery</label>
                     <select id="rb-f-fulfil" name="handover" value={fulfillment}
                       onChange={(e) => setFulfillment(e.target.value === "delivery" ? "delivery" : "pickup")} disabled={disabled}>
-                      <option value="pickup">Self pickup — at the shop</option>
-                      <option value="delivery">Delivery — to my address</option>
+                      <option value="pickup">Pickup</option>
+                      <option value="delivery">Delivery</option>
                     </select>
                   </div>
                   {delivery ? (
