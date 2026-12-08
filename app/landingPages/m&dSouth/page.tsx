@@ -330,6 +330,9 @@ const CONTACT = {
   ],
 };
 
+/* Inquiries are delivered to this inbox; the public contact address stays in CONTACT. */
+const INQUIRY_EMAIL = "mdsouthmotorental@gmail.com";
+
 /* =====================================================================
    4. CSS
    ===================================================================== */
@@ -643,7 +646,7 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-socials{display:flex;gap:var(--rb-s2);margin-top:var(--rb-s4)}
 .rb-socials a{display:grid;place-items:center;width:44px;height:44px;box-shadow:inset 0 0 0 2px currentColor;transition:background-color .2s var(--rb-ease),color .2s var(--rb-ease)}
 .rb-socials a:hover{background:#fff;color:var(--rb-black)}
-.rb-form{background:#fff;color:var(--rb-ink);padding:var(--rb-s5) var(--rb-s4);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
+.rb-form{position:relative;background:#fff;color:var(--rb-ink);padding:var(--rb-s5) var(--rb-s4);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rb-cut)),calc(100% - var(--rb-cut)) 100%,0 100%)}
 .rb-form .rb-h3{margin-bottom:var(--rb-s4)}
 .rb-fields{display:grid;grid-template-columns:1fr;gap:var(--rb-s3);margin-bottom:var(--rb-s4)}
 .rb-field label{display:block;font-weight:700;font-size:var(--rb-t14);margin-bottom:var(--rb-s1)}
@@ -667,6 +670,15 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-form__ok b{display:block;font-family:var(--rb-fd);font-weight:700}
 .rb-form__ok p{color:var(--rb-mute);margin-top:var(--rb-s1)}
 .rb-form__ok .rb-btn{margin-top:var(--rb-s3)}
+.rb-form__busy{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:var(--rb-s3);padding:var(--rb-s4);text-align:center;background:rgba(255,255,255,.86);backdrop-filter:blur(2px);font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14);color:var(--rb-red-deep);text-transform:uppercase;letter-spacing:.08em}
+.rb-form__busy p{max-width:24em;line-height:1.4}
+.rb-spinner{width:34px;height:34px;border:3px solid rgba(196,3,6,.2);border-top-color:var(--rb-red);border-radius:999px;animation:rb-spin .8s linear infinite}
+@keyframes rb-spin{to{transform:rotate(360deg)}}
+.rb-sent{display:grid;place-content:center;justify-items:center;text-align:center;gap:var(--rb-s2)}
+.rb-sent__icon{display:grid;place-items:center;width:64px;height:64px;margin-bottom:var(--rb-s2);background:var(--rb-red);color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.rb-sent h3{font-size:var(--rb-t28);line-height:1.15;max-width:20em}
+.rb-sent p{color:var(--rb-mute);font-size:var(--rb-t14);line-height:1.55;max-width:34em}
+.rb-sent .rb-btn{margin-top:var(--rb-s3)}
 
 /* footer */
 .rb-footer{background:var(--rb-black);color:#fff;padding-block:var(--rb-s7) var(--rb-s5)}
@@ -1462,7 +1474,9 @@ function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<FormStatus>("idle");
   const [note, setNote] = useState<string>("");
+  const [sentHeight, setSentHeight] = useState<number | null>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const delivery = fulfillment === "delivery";
   const bikeLabel = MOTORCYCLES.find((m) => m.id === fields.bike)?.name ?? "Not sure yet";
@@ -1565,7 +1579,7 @@ function Contact() {
 
     if (!CONFIGURED) {
       setStatus("error");
-      setNote(`The form isn't configured — add NEXT_PUBLIC_PUBLIC_ID, NEXT_PUBLIC_SERVICE_ID and NEXT_PUBLIC_TEMPLATE_ID. Meanwhile, email me at ${CONTACT.email}.`);
+      setNote(`The form isn't configured — add NEXT_PUBLIC_PUBLIC_ID, NEXT_PUBLIC_SERVICE_ID and NEXT_PUBLIC_TEMPLATE_ID. Meanwhile, email me at ${INQUIRY_EMAIL}.`);
       return;
     }
 
@@ -1637,6 +1651,7 @@ function Contact() {
           name: fields.name.trim(),
           email: fields.email.trim(),
           reply_to: fields.email.trim(),
+          to_email: INQUIRY_EMAIL,
           to_name: "M&D South MotoRental",
           subject: `New message from ${fields.name.trim()} — M&D South MotoRental`,
           message,
@@ -1645,6 +1660,8 @@ function Contact() {
         },
         { publicKey: PUBLIC_KEY! }
       );
+      // Freeze the form's height so the card does not collapse when the fields unmount.
+      if (formRef.current) setSentHeight(formRef.current.offsetHeight);
       setStatus("sent");
       setNote("Thanks — your message is on its way.");
       form.reset();
@@ -1662,8 +1679,8 @@ function Contact() {
       setStatus("error");
       setNote(
         detail
-          ? `Couldn't send (${detail}). Please email me at ${CONTACT.email}.`
-          : `Something went wrong. Please email me at ${CONTACT.email}.`
+          ? `Couldn't send (${detail}). Please email me at ${INQUIRY_EMAIL}.`
+          : `Something went wrong. Please email me at ${INQUIRY_EMAIL}.`
       );
     }
   };
@@ -1701,17 +1718,27 @@ function Contact() {
           </Reveal>
           <Reveal className="rb-form" delay={1}>
             {status === "sent" ? (
-              <div role="status" aria-live="polite">
-                <Icon name="check" size={20} />
-                <div>
-                  <h3 className="rb-h3">Thank you — your message was sent to {CONTACT.email}</h3>
-                  <button type="button" className="rb-btn rb-btn--primary" onClick={() => { setStatus("idle"); setNote(""); }}>
-                    Send another message
-                  </button>
-                </div>
+              <div
+                className="rb-sent"
+                role="status"
+                aria-live="polite"
+                style={sentHeight ? { minHeight: sentHeight } : undefined}
+              >
+                <span className="rb-sent__icon"><Icon name="check" size={30} /></span>
+                <h3 className="rb-h3">Thank you — your inquiry was sent</h3>
+                <p>Your details reached {INQUIRY_EMAIL}. We reply with the rate, deposit and a pickup time. Nothing was charged online.</p>
+                <button type="button" className="rb-btn rb-btn--primary" onClick={() => { setStatus("idle"); setNote(""); }}>
+                  Send another inquiry
+                </button>
               </div>
             ) : (
-              <form onSubmit={onSubmit} noValidate aria-labelledby="rb-form-title">
+              <form ref={formRef} onSubmit={onSubmit} noValidate aria-labelledby="rb-form-title" aria-busy={disabled}>
+                {disabled ? (
+                  <div className="rb-form__busy" role="status" aria-live="polite">
+                    <span className="rb-spinner" aria-hidden="true" />
+                    <p>Sending your inquiry…</p>
+                  </div>
+                ) : null}
                 <h3 id="rb-form-title" className="rb-h3">Inquiry form</h3>
                 <div className="rb-fields">
                   <div className={`rb-field ${errors.name ? "rb-field--err" : ""}`}>
