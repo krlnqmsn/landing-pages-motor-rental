@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -477,8 +477,8 @@ async function downloadSnapshot(data: SnapshotData): Promise<boolean> {
   addressLines.forEach((line, i) => ctx.fillText(line, PAD, y + 44 + i * 17));
 
   const contactY = y + 44 + addressLines.length * 17;
-  ctx.fillText(`${CONTACT.phone}  ·  ${CONTACT.email}`, PAD, contactY + 18);
-  ctx.fillText(`${data.refId}  ·  Downloaded ${new Date().toLocaleString("en-PH")}`, PAD, contactY + 36);
+  ctx.fillText(`${CONTACT.phone}  Â·  ${CONTACT.email}`, PAD, contactY + 18);
+  ctx.fillText(`${data.refId}  Â·  Downloaded ${new Date().toLocaleString("en-PH")}`, PAD, contactY + 36);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) return false;
@@ -569,7 +569,7 @@ function InquiryView() {
   const straightKm = hasPin ? haversineKm(BUSINESS.lat, BUSINESS.lng, lat, lng) : null;
   const shownKm = roadDistance ?? straightKm;
   const pickupLabel = pickupDate
-    ? `${fmtDate(pickupDate)}${pickupTime ? ` · ${fmtTime(pickupTime)}` : ""}`
+    ? `${fmtDate(pickupDate)}${pickupTime ? ` Â· ${fmtTime(pickupTime)}` : ""}`
     : pickupTime
       ? fmtTime(pickupTime)
       : "";
@@ -747,7 +747,7 @@ function InquiryView() {
                   {pickupDate ? (
                     <span className="rbi-pill">
                       <Icon name="calendar" size={16} />
-                      {fmtDate(pickupDate)}{pickupTime ? ` · ${fmtTime(pickupTime)}` : ""}
+                      {fmtDate(pickupDate)}{pickupTime ? ` Â· ${fmtTime(pickupTime)}` : ""}
                     </span>
                   ) : null}
                   {handover ? <span className="rbi-pill"><Icon name="pin" size={16} />{handover}</span> : null}
@@ -887,7 +887,7 @@ function InquiryView() {
           <div className="rb-footer__grid">
             <div>
               <Logo width={190} />
-              <p>Motorbike rentals in Las Piñas City. This page is a private copy of one customer inquiry.</p>
+              <p>Motorcycle rentals in Las Piñas City. This page is a private copy of one customer inquiry.</p>
             </div>
             <nav aria-label="Footer">
               <h3>On the site</h3>
@@ -904,11 +904,11 @@ function InquiryView() {
                 <li><a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a></li>
                 <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
                 <li><span>{BUSINESS.address}</span></li>
-                <li><span>Mon–Fri 7 AM–10 PM · Sat–Sun 5 AM–11:59 PM</span></li>
+                <li><span>Mon–Fri 7 AM–10 PM Â· Sat–Sun 5 AM–11:59 PM</span></li>
               </ul>
             </div>
           </div>
-          <p className="rb-copy">© 2026 M&amp;D South MotoRental. All rights reserved.</p>
+          <p className="rb-copy">Â© 2026 M&amp;D South MotoRental. All rights reserved.</p>
         </div>
       </footer>
     </div>
@@ -928,3 +928,4 @@ export default function Page() {
     </Suspense>
   );
 }
+

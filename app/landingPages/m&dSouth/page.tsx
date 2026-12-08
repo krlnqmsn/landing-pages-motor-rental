@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 /* =====================================================================
    1. IMPORTS + FONTS
@@ -39,7 +39,7 @@ const DeliveryMap = dynamic(() => import("./DeliveryMap"), {
    2. TYPES
    ===================================================================== */
 type Category =
-  | "scooter" | "maxi-scooter" | "sport-scooter" | "lifestyle-scooter" | "adventure-scooter";
+  | "daily-scooter" | "comfort-scooter" | "sport-scooter" | "adventure-scooter" | "big-bike" | "manual-scooter" | "car";
 type Filter = "all" | Category;
 type IconName =
   | "helmet" | "key" | "fuel" | "license" | "calendar" | "pin" | "wrench"
@@ -113,13 +113,18 @@ const IMAGES = {
   hero: px(2887804, 1600), // motorcycle parked on open road, water view
   about: "/m&dSouth/aboutUs.jpg", // brand poster with the three scooters
   inclusion: "/m&dSouth/inclusion.jpg", // helmets, raincoats, phone cover and holder
-  why: px(5661487, 1000), // parked bike with helmet
+  why: px(5661487, 1000), // parked Motorcycle with helmet
   click: pin("736x/8e/af/db/8eafdb52cf5eb81317bc54864a1060fa.jpg"),
   pcx: pin("736x/b1/21/95/b121952373d56053d3aac8c4433e48a5.jpg"),
   aerox: pin("736x/99/75/d3/9975d3dd9a0a5f52733a8576bd4b1e5b.jpg"),
   fazzio: pin("736x/18/2d/a3/182da3e81e10da32f73ec38f60f805f3.jpg"),
   adv: pin("736x/dd/d6/e7/ddd6e76269cc347fffce4f237c36a912.jpg"),
   nmax: pin("1200x/b9/41/d3/b941d315ee7287af9bcfca077cb80fda.jpg"),
+  lexi: pin("736x/cd/11/d6/cd11d6f2043b6d3caadfd1edf2249e1b.jpg"),
+  sniper: pin("1200x/02/b7/df/02b7df6f50af7583762f04628db9e29b.jpg"),
+  giorno: pin("736x/52/40/ef/5240ef74898fb7ef4d4b133bba71b98c.jpg"),
+  click160: pin("1200x/31/1b/73/311b7318b8ddd75c58afd45f95f84ba4.jpg"),
+  ninja: pin("736x/fa/44/48/fa44485359e992702393ed0ac176f40b.jpg"),
 };
 
 const SERVICE_ID = process.env.NEXT_PUBLIC_SERVICE_ID;
@@ -138,53 +143,57 @@ const NAV: NavItem[] = [
 ];
 
 const TRUST: { icon: IconName; title: string; text: string }[] = [
-  { icon: "helmet", title: "Helmet included", text: "One per rider, every rental" },
+  { icon: "helmet", title: "Helmet included", text: "Helmet included : For both rider and backride" },
   { icon: "shield", title: "No hidden fees", text: "Deposit and rate told upfront" },
   { icon: "clock", title: "Pickup from 7 AM", text: "Open until 10 PM on weekdays" },
   { icon: "calendar", title: "Daily rates from ₱500", text: "Weekly and monthly discounts" },
 ];
 
 const CATEGORY_LABEL: Record<Category, string> = {
-  scooter: "Scooter",
-  "maxi-scooter": "Maxi-scooter",
-  "sport-scooter": "Sport scooter",
-  "lifestyle-scooter": "Lifestyle scooter",
-  "adventure-scooter": "Adventure scooter",
+  "daily-scooter": "Daily Scooter",
+  "comfort-scooter": "Comfort Scooter",
+  "sport-scooter": "Sport Scooter",
+  "adventure-scooter": "Adventure Scooter",
+  "big-bike": "Big Bike",
+  "manual-scooter": "Manual Scooter",
+  car: "Car",
 };
 
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "All bikes" },
-  { id: "scooter", label: "Scooters" },
-  { id: "maxi-scooter", label: "Maxi-scooters" },
-  { id: "sport-scooter", label: "Sport scooters" },
-  { id: "lifestyle-scooter", label: "Lifestyle scooters" },
-  { id: "adventure-scooter", label: "Adventure scooters" },
+  { id: "all", label: "All" },
+  { id: "daily-scooter", label: "Daily Scooters" },
+  { id: "comfort-scooter", label: "Comfort Scooters" },
+  { id: "sport-scooter", label: "Sport Scooters" },
+  { id: "adventure-scooter", label: "Adventure Scooters" },
+  { id: "big-bike", label: "Big Bikes" },
+  { id: "manual-scooter", label: "Manual Scooters" },
+  { id: "car", label: "Cars" },
 ];
 
 const MOTORCYCLES: Motorcycle[] = [
   {
     id: "click125",
     name: "Honda Click 125 V3 Black",
-    category: "scooter",
+    category: "daily-scooter",
     cc: 125,
     transmission: "Automatic",
     fuel: "Gasoline",
     rate: 500,
     desc: "Lightweight, fuel-efficient, and easy to maneuver. Perfect for daily commutes, quick errands, and exploring the city.",
-    details: ["Under-seat storage fits a helmet", "150 km per day included", "Deposit ₱3,000, refunded on return", "Weekly ₱3,000, monthly ₱10,500"],
+    details: ["Under-seat storage fits a helmet","Unli Mileage within NCR","Deposit ₱250, refunded on return","3 days rent 10% off only for daily rate."],
     img: IMAGES.click,
     alt: "Honda Click 125 V3 in black, parked on a city street",
   },
   {
     id: "pcx160",
     name: "Honda PCX 160 White",
-    category: "maxi-scooter",
+    category: "comfort-scooter",
     cc: 157,
     transmission: "Automatic",
     fuel: "Gasoline",
     rate: 700,
     desc: "A premium scooter offering a comfortable ride, spacious storage, and smooth performance. Ideal for city cruising and longer journeys.",
-    details: ["30-liter under-seat storage", "150 km per day included", "Deposit ₱3,000, refunded on return", "Weekly ₱4,500, monthly ₱15,000"],
+    details: ["30-liter under-seat storage","Unli Mileage within NCR","Deposit ₱250, refunded on return","3 days rent 10% off only for daily rate."],
     img: IMAGES.pcx,
     alt: "Honda PCX 160 in white, parked outdoors",
   },
@@ -197,14 +206,14 @@ const MOTORCYCLES: Motorcycle[] = [
     fuel: "Gasoline",
     rate: 700,
     desc: "Sporty styling meets powerful performance. Perfect for riders who want a more aggressive look and an exciting riding experience.",
-    details: ["Spacious under-seat storage", "150 km per day included", "Deposit ₱3,000, refunded on return", "Weekly ₱4,500, monthly ₱15,000"],
+    details: ["Spacious under-seat storage","Unli Mileage within NCR","Deposit ₱250, refunded on return","3 days rent 10% off only for daily rate."],
     img: IMAGES.aerox,
     alt: "Yamaha Aerox 155 in black and blue",
   },
   {
     id: "fazzio",
     name: "Yamaha Mio Fazzio",
-    category: "lifestyle-scooter",
+    category: "daily-scooter",
     cc: 125,
     transmission: "Automatic",
     fuel: "Gasoline",
@@ -230,7 +239,7 @@ const MOTORCYCLES: Motorcycle[] = [
   {
     id: "nmax155",
     name: "Yamaha NMAX",
-    category: "maxi-scooter",
+    category: "comfort-scooter",
     cc: 155,
     transmission: "Automatic",
     fuel: "Gasoline",
@@ -240,12 +249,77 @@ const MOTORCYCLES: Motorcycle[] = [
     img: IMAGES.nmax,
     alt: "Yamaha NMAX maxi scooter",
   },
+  {
+    id: "lexi155",
+    name: "Yamaha Lexi 155",
+    category: "comfort-scooter",
+    cc: 155,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    status: "coming-soon",
+    desc: "A sleek maxi-scooter with a 155cc Blue Core VVA engine, built for smooth, efficient rides around the city and beyond.",
+    details: [],
+    img: IMAGES.lexi,
+    alt: "Yamaha Lexi 155 scooter",
+  },
+  {
+    id: "sniper155",
+    name: "Yamaha Sniper 155",
+    category: "manual-scooter",
+    cc: 155,
+    transmission: "6-speed manual",
+    fuel: "Gasoline",
+    status: "coming-soon",
+    desc: "A sporty underbone with sharp handling and punchy performance, great for riders who want a more engaging city ride.",
+    details: [],
+    img: IMAGES.sniper,
+    alt: "Yamaha Sniper 155 underbone motorcycle",
+  },
+  {
+    id: "giorno",
+    name: "Honda Giorno",
+    category: "daily-scooter",
+    cc: 125,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    status: "coming-soon",
+    desc: "A stylish retro-modern scooter that’s compact, fuel-efficient, and easy to ride for everyday city trips.",
+    details: [],
+    img: IMAGES.giorno,
+    alt: "Honda Giorno scooter",
+  },
+  {
+    id: "click160",
+    name: "Honda Click 160",
+    category: "daily-scooter",
+    cc: 157,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    status: "coming-soon",
+    desc: "A sporty, powerful scooter with a 157cc eSP+ engine for confident daily rides and weekend trips around town.",
+    details: [],
+    img: IMAGES.click160,
+    alt: "Honda Click 160 scooter",
+  },
+  {
+    id: "ninja400",
+    name: "Kawasaki Ninja 400",
+    category: "big-bike",
+    cc: 399,
+    transmission: "6-speed manual",
+    fuel: "Gasoline",
+    status: "coming-soon",
+    desc: "A lightweight sport bike with thrilling twin-cylinder power, built for confident rides on open roads.",
+    details: [],
+    img: IMAGES.ninja,
+    alt: "Kawasaki Ninja 400 sport bike",
+  },
 ];
 
 const RATES: RateRow[] = [
-  { category: "scooter", label: "Scooter", bikes: "Click 125 V3", daily: 500, weekly: 3000, weeklySave: 500, monthly: 10500, monthlySave: 4500, deposit: 3000 },
-  { category: "maxi-scooter", label: "Maxi-scooter", bikes: "PCX 160", daily: 700, weekly: 4500, weeklySave: 400, monthly: 15000, monthlySave: 6000, deposit: 3000 },
-  { category: "sport-scooter", label: "Sport scooter", bikes: "Aerox 155", daily: 700, weekly: 4500, weeklySave: 400, monthly: 15000, monthlySave: 6000, deposit: 3000 },
+  { category: "daily-scooter", label: "Daily Scooter", bikes: "Click 125 V3", daily: 500, weekly: 3000, weeklySave: 500, monthly: 10500, monthlySave: 4500, deposit: 3000 },
+  { category: "comfort-scooter", label: "Comfort Scooter", bikes: "PCX 160", daily: 700, weekly: 4500, weeklySave: 400, monthly: 15000, monthlySave: 6000, deposit: 3000 },
+  { category: "sport-scooter", label: "Sport Scooter", bikes: "Aerox 155", daily: 700, weekly: 4500, weeklySave: 400, monthly: 15000, monthlySave: 6000, deposit: 3000 },
 ];
 
 const INCLUSIONS: string[] = [
@@ -263,63 +337,63 @@ const ADDONS: Addon[] = [
 ];
 
 const POLICIES: Policy[] = [
-  { title: "Fuel", text: "Return the bike with the same fuel level you started with. If it comes back lower, we refill it and charge the fuel plus a flat ₱120." },
-  { title: "Late return", text: "One hour grace. After that it is ₱100 per hour on scooters and underbones, ₱250 per hour on big bikes, never more than the daily rate." },
+  { title: "Fuel", text: "Return the Motorcycle with the same fuel level you started with. If it comes back lower, we refill it and charge the fuel plus a flat ₱120." },
+  { title: "Late return", text: "One hour grace. After that it is ₱100 per hour on scooters and underbones, ₱250 per hour on big Motorcycles, never more than the daily rate." },
   { title: "Extra distance", text: "Kilometers over the daily limit are ₱5 each, counted at return." },
 ];
 
 const REQUIREMENTS: Requirement[] = [
-  { title: "Valid driver’s license", text: "Philippine or international license with a motorcycle restriction code. Minimum age 18 for scooters and underbones, 21 for big bikes with 1 year of riding." },
+  { title: "Valid driver’s license", text: "Philippine or international license with a motorcycle restriction code. Minimum age 18 for scooters and underbones, 21 for big Motorcycles with 1 year of riding." },
   { title: "One government ID", text: "A second valid ID besides your license: UMID, PhilSys, passport or postal ID. We keep a photo, not the original." },
   { title: "Passport for foreign guests", text: "Bring your passport and the name of the hotel or address where you are staying." },
-  { title: "Security deposit", text: "₱3,000 for scooters and underbones, ₱10,000 for big bikes. Refunded in full after inspection at return, the same day by cash or GCash." },
+  { title: "Security deposit", text: "₱3,000 for scooters and underbones, ₱10,000 for big Motorcycles. Refunded in full after inspection at return, the same day by cash or GCash." },
   { title: "Payment", text: "Rental fee is paid at pickup. We accept cash, GCash, Maya and bank transfer." },
   { title: "Return condition", text: "Same fuel level, no new damage, helmet and keys returned on time. Lost keys or helmets are charged at replacement cost." },
 ];
 
 const WHY: WhyItem[] = [
   { title: "Affordable rates", text: "Daily rates start at ₱500. Rent for a week and the seventh day is on us.", icon: "calendar" },
-  { title: "Well-maintained bikes", text: "Every bike gets an oil, brake and tire check before it goes out, and a wash when it comes back.", icon: "wrench" },
-  { title: "An easy process", text: "Send an inquiry, confirm the bike and dates, bring your documents. Pickup takes about 15 minutes.", icon: "key" },
+  { title: "Well-maintained Motorcycles", text: "Every Motorcycle gets an oil, brake and tire check before it goes out, and a wash when it comes back.", icon: "wrench" },
+  { title: "An easy process", text: "Send an inquiry, confirm the Motorcycle and dates, bring your documents. Pickup takes about 15 minutes.", icon: "key" },
   { title: "Flexible rental periods", text: "From one day to one month. Delivery and early pickup in nearby cities on request.", icon: "clock" },
   { title: "Support while you ride", text: "Call or message us during the rental. If something goes wrong on the road, someone picks up.", icon: "phone" },
 ];
 
 const STEPS: Step[] = [
-  { title: "Choose your motorcycle", text: "Browse the fleet and pick a bike that fits your trip and your license.", icon: "helmet" },
-  { title: "Send us an inquiry", text: "Tell us the bike, your dates and how many riders. Use the form below, call or message.", icon: "mail" },
+  { title: "Choose your motorcycle", text: "Browse the fleet and pick a Motorcycle that fits your trip and your license.", icon: "helmet" },
+  { title: "Send us an inquiry", text: "Tell us the Motorcycle, your dates and how many riders. Use the form below, call or message.", icon: "mail" },
   { title: "Confirm details with the shop", text: "We reply with the rate, deposit and pickup time. Nothing is charged online.", icon: "license" },
-  { title: "Pick up your motorcycle", text: "Show your documents, check the bike with us, take the keys and go.", icon: "key" },
+  { title: "Pick up your motorcycle", text: "Show your documents, check the Motorcycle with us, take the keys and go.", icon: "key" },
 ];
 
 const STATS: Stat[] = [
-  { id: "bikes", value: 18, decimals: 0, suffix: "", label: "Bikes in the fleet" },
+  { id: "bikes", value: 18, decimals: 0, suffix: "", label: "Motorcycles in the fleet" },
   { id: "renters", value: 2400, decimals: 0, suffix: "+", label: "Happy renters" },
   { id: "years", value: 6, decimals: 0, suffix: "", label: "Years operating" },
   { id: "rating", value: 4.9, decimals: 1, suffix: "/5", label: "Average rating" },
 ];
 
 const TESTIMONIALS: Testimonial[] = [
-  { name: "Daniel R.", bike: "Honda Click 125i", length: "5 days", rating: 5, span: "lg", quote: "I messaged in the morning and collected the bike that afternoon. The helmet fit, the tank was full, and my deposit was back before dinner." },
-  { name: "Marielle S.", bike: "Yamaha NMAX 155", length: "1 month", rating: 5, span: "md", quote: "I rent monthly instead of buying. When the rear brake started to squeal they swapped the bike the same day." },
+  { name: "Daniel R.", bike: "Honda Click 125i", length: "5 days", rating: 5, span: "lg", quote: "I messaged in the morning and collected the Motorcycle that afternoon. The helmet fit, the tank was full, and my deposit was back before dinner." },
+  { name: "Marielle S.", bike: "Yamaha NMAX 155", length: "1 month", rating: 5, span: "md", quote: "I rent monthly instead of buying. When the rear brake started to squeal they swapped the Motorcycle the same day." },
   { name: "Kenji T.", bike: "Royal Enfield Himalayan 411", length: "3 days", rating: 5, span: "sm", quote: "Rode to Tagaytay and back. I picked up a nail on the way and the roadside number answered in minutes." },
-  { name: "Paolo and Ana", bike: "Yamaha Sniper 155", length: "Weekend", rating: 4, span: "sm", quote: "Clean bike and fair price. Pickup on Saturday took a while because of the queue, but the staff were friendly about it." },
-  { name: "Chris L.", bike: "Honda CB500X", length: "1 week", rating: 5, span: "sm", quote: "Clear terms, no surprise charges at return. They walked around the bike with me and noted every scratch first." },
+  { name: "Paolo and Ana", bike: "Yamaha Sniper 155", length: "Weekend", rating: 4, span: "sm", quote: "Clean Motorcycle and fair price. Pickup on Saturday took a while because of the queue, but the staff were friendly about it." },
+  { name: "Chris L.", bike: "Honda CB500X", length: "1 week", rating: 5, span: "sm", quote: "Clear terms, no surprise charges at return. They walked around the Motorcycle with me and noted every scratch first." },
 ];
 
 const FAQS: Faq[] = [
   { q: "Can tourists rent a motorcycle?", a: "Yes. Bring your passport and a valid license. A foreign license is accepted for up to 90 days after arrival if it carries a motorcycle class; otherwise bring an International Driving Permit." },
-  { q: "What happens if the bike breaks down?", a: "Call the number on your contact card. We give basic roadside help within Las Piñas, Parañaque, Muntinlupa and Cavite, and swap the bike if it cannot be fixed on the spot. Punctures from road debris are your cost." },
-  { q: "Can I take the bike on a ferry?", a: "Scooters and underbones can go on roll-on ferries on most Luzon routes if you tell us your route before you rent. Big bikes stay on the main island. Ferry fares are yours." },
-  { q: "What if I return late?", a: "You get a one-hour grace period. After that it is ₱100 per hour on scooters and underbones and ₱250 per hour on big bikes, capped at one extra day. Message us if you are running behind and we will work it out." },
-  { q: "Is there a mileage limit?", a: "150 km per day on scooters and underbones, 200 km per day on big bikes. Extra kilometers are ₱5 each. Weekly and monthly rentals use the same daily allowance, added up." },
-  { q: "How do I get my deposit back?", a: "We inspect the bike with you at return. If it is in the same condition and fuel level, the full deposit goes back the same day by cash or GCash." },
-  { q: "Can I ride with a passenger?", a: "Yes, up to two people on any bike. A second helmet is ₱50 per day. The rider named on the rental must hold the license." },
-  { q: "I have never ridden a manual. Which bike should I choose?", a: "Take a scooter. Automatics are the easiest to learn, and we will happily go over the controls with you at pickup." },
+  { q: "What happens if the Motorcycle breaks down?", a: "Call the number on your contact card. We give basic roadside help within Las Piñas, Parañaque, Muntinlupa and Cavite, and swap the Motorcycle if it cannot be fixed on the spot. Punctures from road debris are your cost." },
+  { q: "Can I take the Motorcycle on a ferry?", a: "Scooters and underbones can go on roll-on ferries on most Luzon routes if you tell us your route before you rent. Big Motorcycles stay on the main island. Ferry fares are yours." },
+  { q: "What if I return late?", a: "You get a one-hour grace period. After that it is ₱100 per hour on scooters and underbones and ₱250 per hour on big Motorcycles, capped at one extra day. Message us if you are running behind and we will work it out." },
+  { q: "Is there a mileage limit?", a: "150 km per day on scooters and underbones, 200 km per day on big Motorcycles. Extra kilometers are ₱5 each. Weekly and monthly rentals use the same daily allowance, added up." },
+  { q: "How do I get my deposit back?", a: "We inspect the Motorcycle with you at return. If it is in the same condition and fuel level, the full deposit goes back the same day by cash or GCash." },
+  { q: "Can I ride with a passenger?", a: "Yes, up to two people on any Motorcycle. A second helmet is ₱50 per day. The rider named on the rental must hold the license." },
+  { q: "I have never ridden a manual. Which Motorcycle should I choose?", a: "Take a scooter. Automatics are the easiest to learn, and we will happily go over the controls with you at pickup." },
 ];
 
 const CONTACT = {
-  address: "FXGG+RPP Visda Apartment, Las Pinas, Metro Manila",
+  address: "FXGG+RPP Visda Apartment, Las Piñas, Metro Manila",
   phone: "09682556584",
   tel: "+639682556584",
   email: "mdsouthmotorental@gmail.com",
@@ -380,6 +454,7 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 
 /* section header */
 .rb-sh{max-width:680px;margin-bottom:var(--rb-s6)}
+.rb-sh--wide{max-width:none}
 .rb-eyebrow{display:flex;align-items:center;gap:var(--rb-s2);font-family:var(--rb-fd);font-weight:700;font-size:var(--rb-t14);color:var(--rb-red);margin-bottom:var(--rb-s3)}
 .rb-dark .rb-eyebrow{color:var(--rb-white)}
 .rb-eyebrow__n{display:inline-grid;place-items:center;min-width:32px;height:24px;padding-inline:var(--rb-s2);background:var(--rb-red);color:#fff;font-size:var(--rb-t12);clip-path:polygon(0 0,100% 0,100% 60%,calc(100% - 8px) 100%,0 100%)}
@@ -470,11 +545,20 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-hero__media::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,var(--rb-black) 0,transparent 30%);pointer-events:none}
 
 /* fleet */
+.rb-filter{margin-bottom:var(--rb-s5)}
+.rb-filter__label{display:block;font-family:var(--rb-fd);font-weight:600;font-size:var(--rb-t14);margin-bottom:var(--rb-s2);color:var(--rb-ink)}
+.rb-filter__select{display:block;width:100%;min-height:48px;padding:0 var(--rb-s3);border:2px solid var(--rb-ink);background:#fff;font-family:var(--rb-fd);font-size:var(--rb-t14);color:var(--rb-ink);appearance:auto}
+.rb-filter__select:focus-visible{outline:3px solid var(--rb-red);outline-offset:2px}
+.rb-filter .rb-chips{display:none;margin-bottom:0}
 .rb-chips{display:flex;flex-wrap:wrap;gap:var(--rb-s2);margin-bottom:var(--rb-s5)}
 .rb-chip{min-height:44px;padding:0 var(--rb-s3);background:transparent;border:2px solid var(--rb-ink);font-family:var(--rb-fd);font-weight:600;font-size:var(--rb-t14);transition:background-color .2s var(--rb-ease),color .2s var(--rb-ease),border-color .2s var(--rb-ease)}
 .rb-chip:hover{border-color:var(--rb-red);color:var(--rb-red)}
 .rb-chip[aria-pressed="true"]{background:var(--rb-red);border-color:var(--rb-red);color:#fff}
-.rb-strip{display:flex;align-items:stretch;gap:var(--rb-s4);overflow-x:auto;scroll-snap-type:x proximity;padding:var(--rb-s2) var(--rb-gutter) var(--rb-s4);margin-inline:calc(var(--rb-gutter)*-1);scrollbar-color:var(--rb-red) var(--rb-line)}
+@media (min-width:48rem){
+  .rb-filter__label,.rb-filter__select{display:none}
+  .rb-filter .rb-chips{display:flex}
+}
+.rb-strip{display:flex;align-items:flex-start;gap:var(--rb-s4);overflow-x:auto;scroll-snap-type:x proximity;padding:var(--rb-s2) var(--rb-gutter) var(--rb-s4);margin-inline:calc(var(--rb-gutter)*-1);scrollbar-color:var(--rb-red) var(--rb-line)}
 .rb-card{display:flex;flex-direction:column;flex:0 0 min(82vw,320px);scroll-snap-align:start;background:#fff;border:1px solid var(--rb-line);border-radius:var(--rb-r-sm);box-shadow:var(--rb-shadow-1);transition:transform .25s var(--rb-ease),box-shadow .25s var(--rb-ease),border-color .25s var(--rb-ease)}
 .rb-card:hover{transform:translateY(-6px);box-shadow:var(--rb-shadow-2);border-color:var(--rb-red)}
 .rb-card:hover .rb-photo img{transform:scale(1.06)}
@@ -482,7 +566,7 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-photo--plain img{filter:none}
 .rb-photo--plain::after{content:none}
 .rb-card__media{position:relative;padding:var(--rb-s2) var(--rb-s2) 0}
-.rb-rate{position:absolute;left:var(--rb-s3);bottom:var(--rb-s3);z-index:3;background:var(--rb-red);color:#fff;padding:var(--rb-s2) var(--rb-s3);font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t20);letter-spacing:-.02em;line-height:1;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.rb-rate{position:absolute;left:var(--rb-s3);bottom:var(--rb-s3);z-index:3;background:var(--rb-red);color:#fff;padding:var(--rb-s3) var(--rb-s5);font-family:var(--rb-fd);font-weight:800;font-size:var(--rb-t20);letter-spacing:-.02em;line-height:1;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
 .rb-rate small{font-weight:600;font-size:var(--rb-t12);letter-spacing:0}
 .rb-card--soon .rb-photo img{filter:grayscale(.7) contrast(1.02)}
 .rb-soon{position:absolute;inset:var(--rb-s2) var(--rb-s2) 0;z-index:3;display:grid;place-content:center;justify-items:center;gap:var(--rb-s2);padding:var(--rb-s3);text-align:center;background:rgba(12,7,7,.66);color:#fff;
@@ -505,8 +589,9 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-more ul{display:grid;gap:var(--rb-s2);padding-bottom:var(--rb-s3);font-size:var(--rb-t14)}
 .rb-more li{display:flex;gap:var(--rb-s2);align-items:flex-start}
 .rb-more li .rb-ic{color:var(--rb-red);margin-top:2px}
-.rb-card__actions{display:flex;flex-wrap:wrap;gap:var(--rb-s2) var(--rb-s3);align-items:center;margin-top:auto}
-.rb-card__actions .rb-btn--secondary{min-height:44px;padding-inline:var(--rb-s3)}
+.rb-card__actions{display:flex;flex-wrap:wrap;gap:var(--rb-s2);align-items:center;margin-top:auto;padding-top:var(--rb-s4)}
+.rb-card__actions .rb-btn{min-height:44px;padding-inline:var(--rb-s3);font-size:13px}
+@media (min-width:64rem){.rb-card__actions{flex-wrap:nowrap}}
 .rb-note{margin-top:var(--rb-s3)}
 
 /* rates */
@@ -988,9 +1073,9 @@ function Photo({ src, alt, sizes, preload = false, ratio, className = "" }:
   );
 }
 
-function SectionHeader({ num, label, title, intro }: { num: string; label: string; title: string; intro?: string }) {
+function SectionHeader({ num, label, title, intro, wide }: { num: string; label: string; title: string; intro?: string; wide?: boolean }) {
   return (
-    <Reveal className="rb-sh">
+    <Reveal className={`rb-sh${wide ? " rb-sh--wide" : ""}`}>
       <p className="rb-eyebrow"><span className="rb-eyebrow__n">{num}</span>{label}</p>
       <h2 className="rb-h2">{title}</h2>
       {intro ? <p>{intro}</p> : null}
@@ -1127,9 +1212,9 @@ function Hero() {
           <div className="rb-hero__tag"><b>₱500</b><span>per day, helmet included</span></div>
         </div>
         <div className="rb-wrap rb-hero__copy">
-          <p className="rb-hero__kicker"><i aria-hidden="true" />Motorbike rental in Las Piñas City</p>
-          <h1 id="rb-hero-title" className="rb-display">Motorbikes for rent in Las Piñas.</h1>
-          <p>Scooters, underbones and big bikes by the day, week or month. Helmet included, deposit refunded at return, pickup from 8 AM.</p>
+          <p className="rb-hero__kicker"><i aria-hidden="true" />Motorcycle rental in Las Piñas City</p>
+          <h1 id="rb-hero-title" className="rb-display">Motorcycles for rent in Las Piñas.</h1>
+          <p>Explore more with M&amp;D South Motorental! Affordable, reliable, and hassle-free motorcycle rentals for your everyday rides and adventures.</p>
           <div className="rb-actions">
             <Button href="#fleet" arrow>View Our Motorcycles</Button>
             <Button href="#rates" variant="secondary">Rates &amp; Requirements</Button>
@@ -1160,15 +1245,28 @@ function Fleet() {
   return (
     <section id="fleet" className="rb-sec rb-paper" aria-labelledby="rb-fleet-title">
       <div className="rb-wrap">
-        <SectionHeader num="01" label="Our Motorcycles" title="Pick the bike that fits your trip."
-          intro="Scooters rented by the day, week or month. Rates are per day. The bikes marked coming soon are not in the fleet yet." />
+        <SectionHeader num="01" label="Our Motorcycles" title="Pick the Motorcycle that fits your trip." wide
+          intro="Choose from our selection of well-maintained motorcycles, perfect for city rides, daily errands, weekend getaways, and provincial adventures. Quality rides, affordable rates, and hassle-free bookings." />
         <h3 id="rb-fleet-title" className="rb-small rb-muted" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Fleet</h3>
-        <div className="rb-chips" role="group" aria-label="Filter by category">
-          {FILTERS.map((f) => (
-            <button key={f.id} type="button" className="rb-chip" aria-pressed={filter === f.id} onClick={() => { setFilter(f.id); setOpenId(null); }}>
-              {f.label}
-            </button>
-          ))}
+        <div className="rb-filter">
+          <label className="rb-filter__label" htmlFor="rb-fleet-filter">Filter by category</label>
+          <select
+            id="rb-fleet-filter"
+            className="rb-filter__select"
+            value={filter}
+            onChange={(e) => { setFilter(e.target.value as Filter); setOpenId(null); }}
+          >
+            {FILTERS.map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </select>
+          <div className="rb-chips" role="group" aria-label="Filter by category">
+            {FILTERS.map((f) => (
+              <button key={f.id} type="button" className="rb-chip" aria-pressed={filter === f.id} onClick={() => { setFilter(f.id); setOpenId(null); }}>
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="rb-strip" role="region" aria-label="Motorcycle list, scroll sideways" tabIndex={0}>
           {list.map((b) => {
@@ -1181,7 +1279,7 @@ function Fleet() {
                   {soon ? (
                     <div className="rb-soon">
                       <b><i aria-hidden="true" />Coming soon</b>
-                      <span>Not in the fleet yet. Message us and we will tell you the day it lands.</span>
+                      <span>These motorcycles are not yet part of our active fleet and are currently unavailable for booking. Stay tuned for upcoming additions to our lineup!</span>
                     </div>
                   ) : b.rate ? (
                     <p className="rb-rate">{peso(b.rate)} <small>/ day</small></p>
@@ -1190,11 +1288,13 @@ function Fleet() {
                 <div className="rb-card__body">
                   <p className="rb-card__cat">{CATEGORY_LABEL[b.category]}</p>
                   <h3 className="rb-h3">{b.name}</h3>
-                  <dl className="rb-specs">
-                    <div><dt>Engine</dt><dd>{b.cc} cc</dd></div>
-                    <div><dt>Gearbox</dt><dd>{b.transmission}</dd></div>
-                    <div><dt>Fuel</dt><dd>{b.fuel}</dd></div>
-                  </dl>
+                  {b.cc > 0 ? (
+                    <dl className="rb-specs">
+                      <div><dt>Engine</dt><dd>{b.cc} cc</dd></div>
+                      <div><dt>Gearbox</dt><dd>{b.transmission}</dd></div>
+                      <div><dt>Fuel</dt><dd>{b.fuel}</dd></div>
+                    </dl>
+                  ) : null}
                   <p className="rb-card__desc">{b.desc}</p>
                   {b.details.length > 0 ? (
                     <div className={`rb-more ${open ? "rb-more--open" : ""}`} id={`rb-more-${b.id}`}>
@@ -1206,14 +1306,13 @@ function Fleet() {
                     </div>
                   ) : null}
                   <div className="rb-card__actions">
-                    {soon ? (
-                      <span className="rb-soon-tag">Rate on arrival</span>
-                    ) : (
+                    {soon ? <span className="rb-soon-tag">Rate on arrival</span> : null}
+                    {b.details.length > 0 ? (
                       <Button variant="secondary" expanded={open} controls={`rb-more-${b.id}`} onClick={() => setOpenId(open ? null : b.id)}>
                         {open ? "Hide Details" : "View Details"}
                       </Button>
-                    )}
-                    <Button variant="link" href="#contact">{soon ? "Ask About It" : "Ask About This Bike"}</Button>
+                    ) : null}
+                    <Button href="#contact">Ask About This Unit</Button>
                   </div>
                 </div>
               </article>
@@ -1260,7 +1359,7 @@ function Rates() {
           <div className="rb-rates__side">
             <Reveal className="rb-incl" delay={1}>
               <h3 className="rb-h3 rb-incl__head">Inclusions</h3>
-              <p className="rb-incl__sub">Every rental comes with these at no extra cost. Count them at pickup and hand them back with the bike.</p>
+              <p className="rb-incl__sub">Every rental comes with these at no extra cost. Count them at pickup and hand them back with the Motorcycle.</p>
               <ul>{INCLUSIONS.map((i) => (<li key={i}><Icon name="check" size={20} />{i}</li>))}</ul>
               <Image className="rb-incl__img" src={IMAGES.inclusion} width={1584} height={672}
                 alt="What comes with every rental: two standard helmets, two disposable raincoats, a phone plastic cover and a phone holder"
@@ -1317,7 +1416,7 @@ function WhyUs() {
           <Reveal className="rb-why__hero">
             <Photo src={IMAGES.why} alt="A rental motorcycle with its helmet, parked and ready to ride" sizes="(min-width:1024px) 40vw, 100vw" />
             <p className="rb-eyebrow" style={{ color: "#fff" }}><span className="rb-eyebrow__n" style={{ background: "#0C0707" }}>04</span>Why choose us</p>
-            <h2 id="rb-why-title" className="rb-display">A fair rate and a bike that starts.</h2>
+            <h2 id="rb-why-title" className="rb-display">A fair rate and a Motorcycle that starts.</h2>
             <p>We keep the fleet small enough to look after properly.</p>
           </Reveal>
           <div className="rb-why__list">
@@ -1687,11 +1786,11 @@ function Contact() {
 
   const pickLabel =
     pickupDate && pickupTime
-      ? `${fmtDate(pickupDate)} · ${fmtTime(pickupTime)}`
+      ? `${fmtDate(pickupDate)} Â· ${fmtTime(pickupTime)}`
       : pickupDate
-        ? `${fmtDate(pickupDate)} · choose a time`
+        ? `${fmtDate(pickupDate)} Â· choose a time`
         : pickupTime
-          ? `Choose a date · ${fmtTime(pickupTime)}`
+          ? `Choose a date Â· ${fmtTime(pickupTime)}`
           : "Select pickup date and time";
 
   const disabled = status === "sending";
@@ -1703,7 +1802,7 @@ function Contact() {
           <Reveal className="rb-contact__info">
             <div className="rb-sh">
               <p className="rb-eyebrow"><span className="rb-eyebrow__n">09</span>Contact and pickup</p>
-              <h2 id="rb-contact-title" className="rb-h2">Tell us the bike and the dates.</h2>
+              <h2 id="rb-contact-title" className="rb-h2">Tell us the Motorcycle and the dates.</h2>
               <p>We reply with the rate, deposit and a pickup time. Nothing is charged online.</p>
             </div>
             <ul className="rb-info">
@@ -1759,7 +1858,7 @@ function Contact() {
                   <div className={`rb-field ${errors.bike ? "rb-field--err" : ""}`}>
                     <label htmlFor="rb-f-bike">Preferred Motorcycle</label>
                     <select id="rb-f-bike" name="bike" value={fields.bike} onChange={setField("bike")} disabled={disabled} required aria-invalid={Boolean(errors.bike)} aria-describedby={errors.bike ? "rb-e-bike" : undefined}>
-                      <option value="" disabled>Choose a bike</option>
+                      <option value="" disabled>Choose a Motorcycle</option>
                       {MOTORCYCLES.filter((m) => m.status !== "coming-soon").map((m) => (<option key={m.id} value={m.id}>{m.name}</option>))}
                       <option value="unsure">Not sure yet</option>
                     </select>
@@ -1839,7 +1938,7 @@ function Contact() {
                   <p className="rb-form__alert" role="alert">Please fix the highlighted fields before sending.</p>
                 ) : null}
                 <p role="status" aria-live="polite" className="rb-hint">
-                  {status === "error" && note ? `✕ ${note}` : (status === "sending" ? "Sending…" : note)}
+                  {status === "error" && note ? `âœ• ${note}` : (status === "sending" ? "Sending…" : note)}
                 </p>
                 <button type="submit" className="rb-btn rb-btn--primary" disabled={disabled}>
                   {status === "sending" ? "Sending…" : "Send Inquiry"}
@@ -1860,7 +1959,7 @@ function Footer() {
         <div className="rb-footer__grid">
           <div>
             <Logo width={200} />
-            <p>Motorbike rentals in Las Piñas City. Scooters, underbones and big bikes by the day, week or month.</p>
+            <p>Motorcycle rentals in Las Piñas City. Scooters, underbones and big Motorcycles by the day, week or month.</p>
             <div className="rb-socials">
               <a href={CONTACT.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Icon name="facebook" /></a>
               <a href="#contact" aria-label="Instagram"><Icon name="instagram" /></a>
@@ -1876,11 +1975,11 @@ function Footer() {
               <li><a href="#contact">{CONTACT.address}</a></li>
               <li><a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a></li>
               <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-              <li><a href="#contact">Mon–Fri 7 AM–10 PM · Sat–Sun 5 AM–11:59 PM</a></li>
+              <li><a href="#contact">Mon–Fri 7 AM–10 PM Â· Sat–Sun 5 AM–11:59 PM</a></li>
             </ul>
           </div>
         </div>
-        <p className="rb-copy">© 2026 M&amp;D South MotoRental. All rights reserved.</p>
+        <p className="rb-copy">Â© 2026 M&amp;D South MotoRental. All rights reserved.</p>
       </div>
     </footer>
   );
@@ -1921,3 +2020,4 @@ export default function Page() {
     </div>
   );
 }
+
