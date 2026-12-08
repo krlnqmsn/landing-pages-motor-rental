@@ -247,19 +247,20 @@ const CSS = `
 .mr-hero-bg{position:absolute;inset:0;z-index:-2;background:var(--mr-ink);border-radius:0}
 .mr-hero-bg::after{display:none}
 .mr-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(.9) contrast(1.05);transform:scale(1.06) translate3d(0,calc(var(--mr-py,0)*.06px),0)}
-.mr-hero-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 85% at 50% 8%,rgba(181,14,14,.3) 0%,rgba(181,14,14,0) 58%),linear-gradient(180deg,rgba(20,16,16,.62) 0%,rgba(20,16,16,.76) 48%,rgba(20,16,16,.94) 100%)}
+.mr-hero-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 85% at 50% 8%,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 58%),linear-gradient(180deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.8) 48%,rgba(0,0,0,.95) 100%)}
 .mr-hero-main{flex:1;display:grid;align-content:center;justify-items:center;text-align:center;gap:var(--mr-sp-4);padding-block:var(--mr-sp-8) var(--mr-sp-7)}
 .mr-hero-copy{display:grid;gap:var(--mr-sp-4);justify-items:center;min-width:0;max-width:60rem}
-.mr-hero .mr-eyebrow{justify-content:center;color:#fff}
+.mr-hero .mr-eyebrow{justify-content:center;color:#fff;margin-bottom:calc(6px - var(--mr-sp-4))}
 .mr-hero .mr-slash{background:var(--mr-hi)}
-.mr-h1{font-size:clamp(2.4rem,8.5vw,4.6rem);font-weight:900;letter-spacing:-.03em;text-wrap:balance;text-shadow:0 2px 30px rgba(20,16,16,.55)}
-.mr-h1 .mr-h1-name{font-size:clamp(3.5rem,14vw,7.5rem);line-height:.9}
+.mr-h1{font-size:clamp(2.4rem,8.5vw,4.6rem);line-height:.92;font-weight:900;letter-spacing:-.03em;text-wrap:balance;text-shadow:0 2px 30px rgba(20,16,16,.55)}
+.mr-h1 .mr-h1-name{font-size:clamp(3.5rem,14vw,7.5rem);line-height:.9;padding-bottom:0}
 .mr-line{display:block;overflow:clip;padding:.04em .1em .1em 0}
 .mr-line>span{display:inline-block;transition:transform 300ms var(--mr-ease);transition-delay:calc(var(--i,0)*90ms)}
 .mr-hl{font-style:normal;display:inline-block;position:relative;padding:0;color:#fff}
-.mr-hero-desc{font-size:clamp(1.05rem,2.4vw,1.25rem);line-height:1.35;color:var(--mr-on-ink-mute);max-width:52ch;text-shadow:0 1px 18px rgba(20,16,16,.6)}
-.mr-hero-sub{font-family:var(--mr-font-display),Arial,sans-serif;font-weight:800;font-size:clamp(1.1rem,2.6vw,1.5rem);line-height:1.25;letter-spacing:-.01em;color:var(--mr-on-ink);max-width:42ch;text-shadow:0 1px 18px rgba(20,16,16,.6)}
-.mr-mark{color:var(--mr-red-on-ink);background:linear-gradient(var(--mr-red-on-ink),var(--mr-red-on-ink)) 0 96%/100% .09em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mr-h1-ana{color:var(--mr-red)}
+.mr-hero-desc{font-size:clamp(1.05rem,2.4vw,1.25rem);line-height:1.2;margin-top:calc(10px - var(--mr-sp-4));color:var(--mr-on-ink-mute);max-width:52ch;text-shadow:0 1px 18px rgba(20,16,16,.6)}
+.mr-hero-sub{font-family:var(--mr-font-display),Arial,sans-serif;font-weight:800;font-size:clamp(1.1rem,2.6vw,1.5rem);line-height:1.1;margin-top:calc(10px - var(--mr-sp-4));letter-spacing:-.01em;color:var(--mr-on-ink);max-width:42ch;text-shadow:0 1px 18px rgba(20,16,16,.6)}
+.mr-mark{color:var(--mr-red);background:linear-gradient(var(--mr-red),var(--mr-red)) 0 96%/100% .09em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .mr-hero .mr-ctas{display:flex;flex-wrap:wrap;justify-content:center;width:100%;margin-top:var(--mr-sp-2)}
 .mr-root .mr-hero .mr-btn--secondary,.mr-root a.mr-hero .mr-btn--secondary{background:rgba(255,246,243,.07);color:var(--mr-on-ink);border-color:rgba(255,246,243,.62)}
 .mr-root .mr-hero .mr-btn--secondary:hover,.mr-root a.mr-hero .mr-btn--secondary:hover{background:var(--mr-on-ink);color:var(--mr-ink);border-color:var(--mr-on-ink)}
@@ -947,7 +948,7 @@ function Hero() {
         <div className="mr-hero-copy">
           <p className="mr-eyebrow mr-hero-a" style={a(0)}><span className="mr-slash" aria-hidden="true" />Motorcycle rental in Las Piñas</p>
           <h1 className="mr-h1">
-            <span className="mr-line mr-h1-name" style={{ "--i": 0 } as CSSProperties}><span>Anaia&rsquo;s</span></span>
+            <span className="mr-line mr-h1-name" style={{ "--i": 0 } as CSSProperties}><span><span className="mr-h1-ana">ANA</span>IA&rsquo;S</span></span>
             <span className="mr-line" style={{ "--i": 1 } as CSSProperties}><span><em className="mr-hl">Motorcycle Rental</em></span></span>
           </h1>
           <p className="mr-hero-sub mr-hero-a" style={a(220)}>Clean bikes. Fair rates. <mark className="mr-mark">Keys at 8 AM.</mark></p>
