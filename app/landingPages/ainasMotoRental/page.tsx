@@ -277,6 +277,7 @@ const CSS = `
 .mr-fchip:hover{border-color:var(--mr-on-light)}
 .mr-fchip[aria-pressed="true"]{background:var(--mr-ink);color:var(--mr-on-ink);border-color:var(--mr-ink)}
 .mr-fleet-list{display:grid;gap:var(--mr-sp-4)}
+.mr-fleet-more{display:flex;justify-content:center;margin-top:var(--mr-sp-5)}
 .mr-card{display:grid;grid-template-columns:minmax(0,1fr);background:var(--mr-paper);color:var(--mr-on-light);border:1px solid var(--mr-line);border-radius:var(--mr-r-md);overflow:hidden;transition:transform var(--mr-t) var(--mr-ease),box-shadow var(--mr-t) var(--mr-ease),border-color var(--mr-t) var(--mr-ease)}
 .mr-card:hover{transform:translateY(-3px);box-shadow:var(--mr-sh-2);border-color:rgba(181,14,14,.35)}
 .mr-card:hover .mr-fleet img{transform:scale(1.04)}
@@ -1010,7 +1011,11 @@ function BikeCard({ bike }: { bike: Bike }) {
 function Fleet() {
   const cats: string[] = ["All", ...Array.from(new Set(BIKES.map((b) => b.cat)))];
   const [cat, setCat] = useState("All");
-  const shown = BIKES.filter((b) => cat === "All" || b.cat === cat);
+  const [expanded, setExpanded] = useState(false);
+  const filtered = BIKES.filter((b) => cat === "All" || b.cat === cat);
+  const LIMIT = 3;
+  const shown = expanded ? filtered : filtered.slice(0, LIMIT);
+  const remaining = filtered.length - LIMIT;
   return (
     <section className="mr-sec mr-tintbg" id="mr-fleet" aria-labelledby="mr-fleet-h">
       <div className="mr-wrap">
@@ -1023,12 +1028,25 @@ function Fleet() {
         </Reveal>
         <div className="mr-filters" role="group" aria-label="Filter motorcycles by category">
           {cats.map((c) => (
-            <button key={c} type="button" className="mr-fchip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>
+            <button key={c} type="button" className="mr-fchip" aria-pressed={cat === c} onClick={() => { setCat(c); setExpanded(false); }}>{c}</button>
           ))}
         </div>
-        <div className="mr-fleet-list">
+        <div className="mr-fleet-list" id="mr-fleet-list">
           {shown.map((b) => <BikeCard key={b.id} bike={b} />)}
         </div>
+        {remaining > 0 ? (
+          <div className="mr-fleet-more">
+            <button
+              type="button"
+              className="mr-btn mr-btn--ghost"
+              aria-expanded={expanded}
+              aria-controls="mr-fleet-list"
+              onClick={() => setExpanded((v) => !v)}
+            >
+              {expanded ? "Show less" : `View more (${remaining})`}
+            </button>
+          </div>
+        ) : null}
       </div>
     </section>
   );
