@@ -650,6 +650,7 @@ html:has(.rb-root){scroll-behavior:smooth;scroll-padding-top:88px}
 .rb-form .rb-h3{margin-bottom:var(--rb-s4)}
 .rb-fields{display:grid;grid-template-columns:1fr;gap:var(--rb-s3);margin-bottom:var(--rb-s4)}
 .rb-field label{display:block;font-weight:700;font-size:var(--rb-t14);margin-bottom:var(--rb-s1)}
+.rb-field .rb-optional{font-weight:400;font-size:var(--rb-t12);color:var(--rb-mute);letter-spacing:0;text-transform:none}
 .rb-field input,.rb-field select,.rb-field textarea{width:100%;min-height:48px;padding:var(--rb-s2) var(--rb-s3);font:inherit;color:var(--rb-ink);background:var(--rb-paper);border:2px solid var(--rb-line);border-radius:var(--rb-r-sm);transition:border-color .2s var(--rb-ease)}
 .rb-field textarea{min-height:128px;resize:vertical}
 .rb-field input:hover,.rb-field select:hover,.rb-field textarea:hover{border-color:var(--rb-mute)}
@@ -1550,7 +1551,6 @@ function Contact() {
     else if (pickupDate < todayISO()) next.pickupDate = "The pickup date cannot be in the past.";
     if (!pickupTime) next.pickupTime = "Pick a pickup time.";
     if (delivery && fields.address.trim().length < 8) next.address = "Add the delivery address, or tap the map to drop a pin.";
-    if (fields.message.trim().length === 0) next.message = "Enter a message or question.";
     return next;
   };
 
@@ -1829,10 +1829,9 @@ function Contact() {
                     <label htmlFor="rb-f-destination">Destination</label>
                     <input id="rb-f-destination" name="destination" type="text" placeholder="e.g. Ternate, Cavite" value={fields.destination} onChange={setField("destination")} disabled={disabled} />
                   </div>
-                  <div className={`rb-field rb-field--full ${errors.message ? "rb-field--err" : ""}`}>
-                    <label htmlFor="rb-f-msg">Message or question</label>
-                    <textarea id="rb-f-msg" name="message" placeholder="Number of riders, license type, anything you want to ask" value={fields.message} onChange={setField("message")} disabled={disabled} rows={4} required aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "rb-e-msg" : undefined} />
-                    {errors.message ? <p className="rb-err" id="rb-e-msg">{errors.message}</p> : null}
+                  <div className="rb-field rb-field--full">
+                    <label htmlFor="rb-f-msg">Message or question <span className="rb-optional">(optional)</span></label>
+                    <textarea id="rb-f-msg" name="message" placeholder="Number of riders, license type, anything you want to ask" value={fields.message} onChange={setField("message")} disabled={disabled} rows={4} />
                   </div>
                   <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
                 </div>

@@ -7,16 +7,19 @@ import { MapContainer, Marker, Polyline, Popup, TileLayer, ZoomControl, useMap }
 
 const BUSINESS: [number, number] = [14.47709814876531, 120.97684602701192];
 
+/* Same teardrop pin with the M&D South monogram used on the contact map. */
 const businessIcon = divIcon({
   className: "rb-pin",
   html:
-    '<svg width="36" height="46" viewBox="0 0 36 46" aria-hidden="true" focusable="false">' +
-    '<path d="M18 44S33 27 33 16A15 15 0 1 0 3 16C3 27 18 44 18 44Z" fill="#1B1212" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' +
-    '<circle cx="18" cy="16" r="5" fill="#fff"/>' +
+    '<svg width="48" height="60" viewBox="0 0 48 60" aria-hidden="true" focusable="false">' +
+    '<path d="M24 58S44 37 44 22A20 20 0 1 0 4 22C4 37 24 58 24 58Z" fill="#C40306" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="24" cy="22" r="14" fill="#fff"/>' +
+    '<text x="24" y="23" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="9" font-weight="900" fill="#C40306">M&amp;D</text>' +
+    '<text x="24" y="31" text-anchor="middle" font-family="Arial, sans-serif" font-size="5" font-weight="700" letter-spacing=".8" fill="#C40306">SOUTH</text>' +
     "</svg>",
-  iconSize: [36, 46],
-  iconAnchor: [18, 45],
-  popupAnchor: [0, -40],
+  iconSize: [48, 60],
+  iconAnchor: [24, 59],
+  popupAnchor: [0, -52],
 });
 
 const deliveryIcon = divIcon({

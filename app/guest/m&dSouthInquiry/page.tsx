@@ -620,8 +620,10 @@ function InquiryView() {
     }
   };
 
+  const replySubject = `Re: your M&D South inquiry ${refId}`;
+  const replyBody = `Hi ${firstName || "there"},\n\nThanks for your inquiry ${refId} with M&D South MotoRental.`;
   const replyHref = email
-    ? `mailto:${email}?subject=${encodeURIComponent(`Re: your M&D South inquiry ${refId}`)}`
+    ? `mailto:${email}?subject=${encodeURIComponent(replySubject)}&body=${encodeURIComponent(replyBody)}`
     : "";
 
   const intlPhone = toIntlPhone(phone);
@@ -661,43 +663,30 @@ function InquiryView() {
             </a>
           </span>
         ) : null}
-        {phone ? (
-          <>
-            <span className="rbi-tip" data-tip={`Call ${firstName || "customer"}`}>
-              <a
-                className="rb-btn rb-btn--secondary rbi-iconbtn"
-                href={telHref}
-                aria-label={`Call ${firstName || "customer"}`}
-              >
-                <Icon name="phone" size={20} />
-              </a>
-            </span>
-            {whatsappHref ? (
-              <span className="rbi-tip" data-tip="WhatsApp">
-                <a
-                  className="rb-btn rb-btn--secondary rbi-iconbtn"
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Message on WhatsApp"
-                >
-                  <Icon name="whatsapp" size={20} />
-                </a>
-              </span>
-            ) : null}
-            {viberHref ? (
-              <span className="rbi-tip" data-tip="Viber">
-                <a
-                  className="rb-btn rb-btn--secondary rbi-iconbtn"
-                  href={viberHref}
-                  rel="noopener noreferrer"
-                  aria-label="Message on Viber"
-                >
-                  <Icon name="viber" size={20} />
-                </a>
-              </span>
-            ) : null}
-          </>
+        {whatsappHref ? (
+          <span className="rbi-tip" data-tip="WhatsApp">
+            <a
+              className="rb-btn rb-btn--secondary rbi-iconbtn"
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Message on WhatsApp"
+            >
+              <Icon name="whatsapp" size={20} />
+            </a>
+          </span>
+        ) : null}
+        {viberHref ? (
+          <span className="rbi-tip" data-tip="Viber">
+            <a
+              className="rb-btn rb-btn--secondary rbi-iconbtn"
+              href={viberHref}
+              rel="noopener noreferrer"
+              aria-label="Message on Viber"
+            >
+              <Icon name="viber" size={20} />
+            </a>
+          </span>
         ) : null}
         <span className="rbi-tip" data-tip={downloading ? "Preparing…" : "Download"}>
           <button
