@@ -23,6 +23,7 @@ LAYOUT RECIPE
 - How it works: (b) horizontal line on desktop that becomes vertical on mobile
 - About: (b) pull-quote with small photo and stats side column (dark band)
 - Testimonials: (c) one large featured review with selectable thumbnails
+- TikTok: (d) dark media deck on the light band with a tilted horizontal reel rail
 - FAQ: (c) grouped by topic (before, during, after)
 - Contact: (c) form on a dark panel with the map below it
 - Footer: (c) logo and contact left, links right
@@ -62,14 +63,14 @@ interface ImgEntry {
 // ===== LOGO =====
 const LOGO: ImgEntry = {
   label: "Brand logo (navbar, footer, loading screen, favicon)",
-  url: "https://scontent.fmnl17-2.fna.fbcdn.net/v/t39.30808-6/678409988_122097377276584211_3145792340122457187_n.jpg?stp=dst-jpg_tt6&cstp=mx750x750&ctp=s750x750&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeF091rmi6irIahpiRiShKYY4MeP2j6D4nXgx4_aPoPidWptShk2bFH2gNiyzyU0nOvSPDKTUqoAs6Vf0iQtksf0&_nc_ohc=zJoaHxZv7B4Q7kNvwFOh2pS&_nc_oc=AdqD0QcihigZx_IAp-YwHH1i8nEonuJzRmMcj-8hRxvCJ7mDuGBNWD-1gyzvDtODNbE&_nc_zt=23&_nc_ht=scontent.fmnl17-2.fna&_nc_gid=e6L_ydWrjlXUnFNgmEdVGg&_nc_ss=7b3a8&oh=00_AQXkqg4LdlUhoTGrksM3OI6PYJk0fvjlwiYCf-5PJsejKQ&oe=6B1C2868",
+  url: "/centralAuto/logo.jpg",
 };
 
 // ===== HERO IMAGE =====
 // This is the only value to change for the big hero photo.
 const HERO_IMAGE: ImgEntry = {
   label: "HERO - the large photo in the hero card",
-  url: "https://scontent.fmnl17-3.fna.fbcdn.net/v/t39.30808-6/716537742_122101422350584211_7083895586763128874_n.jpg?stp=dst-jpg_tt6&cstp=mx1170x1560&ctp=s1170x1560&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeEVoI1RP5GJpwi_3ZLTvvraFrit-10n3gUWuK37XSfeBQoJ-SmkwYs9chzGXGCIe490Zle4SbmBP_ea0jKIDOST&_nc_ohc=YZC7ieG8M2IQ7kNvwGfm4tr&_nc_oc=Adrxj4B9btcekoaOUHREQM6me8QEL-XVDJicoUChkTtTIXfH6twTS1f1YSogV5zh-8A&_nc_zt=23&_nc_ht=scontent.fmnl17-3.fna&_nc_gid=3BM9NwtOqlZEBwiowuOEMQ&_nc_ss=7b3a8&oh=00_AQVyaqx0b_fZEkWty1oUm8H6UGtDixOkZ_QUpCYYyrxYzA&oe=6B1C3785",
+  url: "/centralAuto/heroimg.jpg",
 };
 
 // ===== SITE IMAGES =====
@@ -78,7 +79,7 @@ const pexels = (id: number, w = 1200) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
 
 const SITE_IMAGES: Record<string, ImgEntry> = {
-  about: { label: "ABOUT US - cars lined up and ready at the pickup lot", url: pexels(29566899) },
+  about: { label: "ABOUT US - Central Auto logo", url: "/centralAuto/logo.jpg" },
   contact: { label: "CONTACT - handing over the keys at the office", url: pexels(36730205) },
   testimonial1: { label: "TESTIMONIAL 1 - customer: Marites D.", url: pexels(3785838, 240) },
   testimonial2: { label: "TESTIMONIAL 2 - customer: Daniel R.", url: pexels(2379004, 240) },
@@ -89,19 +90,24 @@ const SITE_IMAGES: Record<string, ImgEntry> = {
 // ===== CAR IMAGES =====
 // Real fleet photos (side or three-quarter views), one per car in CARS order.
 const CAR_IMAGES: Record<string, ImgEntry> = {
-  "car-1": { label: "CAR - Compact Hatchback (Hatchback)", url: pexels(14724241) },
-  "car-2": { label: "CAR - City Sedan (Sedan)", url: pexels(28673504) },
-  "car-3": { label: "CAR - Compact SUV (SUV)", url: pexels(32841969) },
-  "car-4": { label: "CAR - 7-Seater MPV (MPV)", url: pexels(37098546) },
-  "car-5": { label: "CAR - Passenger Van (Van)", url: pexels(35831389) },
-  "car-6": { label: "CAR - Double-Cab Pickup (Pickup)", url: pexels(32259812) },
+  "car-1": { label: "CAR - Nissan Sylphy (Sedan)", url: "/centralAuto/car/SYLPHY.jpeg" },
+  "car-2": { label: "CAR - Honda City RS (Sedan)", url: "/centralAuto/car/city%20rs.jpeg" },
+  "car-3": { label: "CAR - Mitsubishi Mirage GLS (Hatchback)", url: "/centralAuto/car/mirage%20gls.jpeg" },
+  "car-4": { label: "CAR - Mitsubishi Mirage G4 (Sedan)", url: "/centralAuto/car/mirageg4.jpeg" },
+  "car-5": { label: "CAR - Mitsubishi Destinator GLX (SUV)", url: "/centralAuto/car/destiantor%20glx.jpeg" },
+  "car-6": { label: "CAR - Toyota Innova XE (MPV)", url: "/centralAuto/car/inovaxe.jpeg" },
+  "car-7": { label: "CAR - Toyota Innova XE Red (MPV)", url: "/centralAuto/car/inovaxe%20red.jpeg" },
+  "car-8": { label: "CAR - Mitsubishi Xpander GLS (MPV)", url: "/centralAuto/car/xpander%20gls.jpeg" },
+  "car-9": { label: "CAR - Mitsubishi Xpander GLS Gray (MPV)", url: "/centralAuto/car/xpandergls%20gray.jpeg" },
+  "car-10": { label: "CAR - Mitsubishi Xpander GLS White (MPV)", url: "/centralAuto/car/xpander%20gls%20white.jpeg" },
+  "car-11": { label: "CAR - Nissan Navara (Pickup)", url: "/centralAuto/car/navara.jpeg" },
 };
 
 // ===== MAP =====
 const MAP_CONFIG = {
-  label: "Pickup location on the map (mock coordinates in the Philippines)",
-  lat: 14.4445,
-  lng: 120.9939,
+  label: "Pickup location on the map (Malolos, Bulacan)",
+  lat: 14.878642399342548,
+  lng: 120.81301886542047,
   zoom: 15,
   markerLabel: "Pickup office",
 };
@@ -221,6 +227,9 @@ const CSS = `
 .cr-photo{--cr-cut:22px;position:relative;isolation:isolate;overflow:hidden;background:var(--cr-stage);width:100%;
   clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut))}
 .cr-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.05)}
+.cr-photo--logo{background:#fff}
+.cr-photo--logo img{object-fit:contain;filter:none;padding:0;transform:scale(1.4)}
+.cr-photo--logo::after{display:none}
 .cr-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(20,18,17,.3),rgba(163,22,27,.24));mix-blend-mode:multiply;pointer-events:none}
 .cr-avatar{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--cr-ink);color:#fff;font:800 var(--cr-t14)/1 var(--cr-display)}
 .cr-avatar img{width:100%;height:100%;object-fit:cover}
@@ -279,9 +288,10 @@ const CSS = `
 .cr-hero-main{flex:1;display:grid;align-content:center;padding-block:var(--cr-s5) var(--cr-s6)}
 .cr-hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--cr-s5);align-items:center}
 .cr-hero-copy{display:grid;gap:var(--cr-s4);align-content:start}
-.cr-hero-brand{font:900 clamp(2.75rem,8vw,5.75rem)/.95 var(--cr-display);letter-spacing:-.05em;color:var(--cr-ink);overflow-wrap:anywhere}
+.cr-hero-brand{font:900 clamp(2.9rem,8.2vw,6rem)/.82 var(--cr-display);letter-spacing:-.05em;color:var(--cr-ink);overflow-wrap:anywhere}
 .cr-hero-brand b{color:var(--cr-red);font-weight:900}
 .cr-hero-sub{font:800 clamp(1.0625rem,2vw,1.5rem)/1.35 var(--cr-display);letter-spacing:-.01em;color:var(--cr-muted-light);max-width:36ch}
+@media (max-width:599px){.cr-hero-sub{font-size:.9375rem}}
 .cr-hero-desc{font-size:1.0625rem;color:var(--cr-muted-light);max-width:46ch}
 .cr-hero-cta{display:grid;gap:var(--cr-s2);justify-items:stretch}
 .cr-hero-proof{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cr-s2) var(--cr-s4);padding-top:var(--cr-s2)}
@@ -307,7 +317,7 @@ const CSS = `
 .cr-hero-bar{position:absolute;left:0;right:0;bottom:0;z-index:var(--cr-z-raised);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--cr-s2) var(--cr-s3);padding:var(--cr-s5) var(--cr-s3) var(--cr-s4)}
 .cr-hero-price small{display:block;margin-bottom:6px;font:700 .625rem/1 var(--cr-body);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.78)}
 .cr-hero-price>span{display:flex;align-items:baseline;gap:6px;font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.06em;color:rgba(255,255,255,.86)}
-.cr-hero-price b{font:900 clamp(1.875rem,3.6vw,2.5rem)/.9 var(--cr-display);letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+.cr-hero-price b{font:900 var(--cr-t16)/.9 var(--cr-display);letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
 .cr-hero-model{display:none;flex:1;min-width:0}
 .cr-hero-model b{display:block;font:800 var(--cr-t16)/1.2 var(--cr-display);color:#fff}
 .cr-hero-model span{display:block;font-size:var(--cr-t12);color:rgba(255,255,255,.8)}
@@ -325,8 +335,7 @@ const CSS = `
 .cr-trust-item:first-child{border-top:0}
 .cr-trust-item:nth-child(2n){border-left:1px solid var(--cr-line)}
 .cr-trust-item:nth-child(-n+2){border-top:0}
-.cr-trust-ico{width:40px;height:40px;display:grid;place-items:center;background:var(--cr-red);color:#fff;--cr-cut:9px;clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut));transition:background-color var(--cr-dur) var(--cr-ease)}
-.cr-trust-item:hover .cr-trust-ico{background:var(--cr-ink)}
+.cr-trust-ico{width:40px;height:40px;display:grid;place-items:center;background:var(--cr-red);color:#fff;--cr-cut:9px;clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut))}
 .cr-trust-item div{display:grid;justify-items:center;gap:3px}
 .cr-trust-item b{font:800 var(--cr-t14)/1.25 var(--cr-display);color:var(--cr-on-light)}
 .cr-trust-item div span{font-size:var(--cr-t12);line-height:1.4;color:var(--cr-muted-light);max-width:26ch}
@@ -366,8 +375,8 @@ const CSS = `
 .cr-card{width:100%;display:flex;flex-direction:column;background:var(--cr-white);color:var(--cr-on-light);border:1px solid var(--cr-line);border-radius:var(--cr-r-md);overflow:hidden;box-shadow:var(--cr-sh1);transition:transform var(--cr-dur) var(--cr-ease),box-shadow var(--cr-dur) var(--cr-ease)}
 .cr-card:hover{transform:translateY(-4px);box-shadow:var(--cr-sh2)}
 .cr-fstage{position:relative;isolation:isolate;aspect-ratio:16/10;background:var(--cr-stage);display:grid;place-items:center;overflow:hidden}
-.cr-fstage .cr-carimg{width:100%;height:100%;object-fit:cover;object-position:center 58%;transition:transform 400ms var(--cr-ease)}
-.cr-card:hover .cr-fstage .cr-carimg{transform:scale(1.05)}
+.cr-fstage .cr-carimg{width:100%;height:100%;object-fit:cover;object-position:center top;transform:translateY(-16%);transition:transform 400ms var(--cr-ease)}
+.cr-card:hover .cr-fstage .cr-carimg{transform:translateY(-16%) scale(1.05)}
 .cr-fstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32%;background:linear-gradient(180deg,rgba(20,18,17,0),rgba(20,18,17,.32));z-index:0;pointer-events:none}
 .cr-fstage .cr-ph{background:transparent}
 .cr-chip{position:absolute;top:12px;left:12px;z-index:var(--cr-z-base);background:var(--cr-ink);color:var(--cr-on-dark);padding:6px 10px;font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.08em;text-transform:uppercase}
@@ -381,13 +390,85 @@ const CSS = `
 .cr-specs li{display:flex;align-items:center;gap:8px;font-size:var(--cr-t14);color:var(--cr-on-light);min-width:0}
 .cr-specs svg{color:var(--cr-red);flex:none}
 .cr-card-actions{display:grid;gap:var(--cr-s2);margin-top:var(--cr-s2)}
-.cr-expand{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--cr-dur) var(--cr-ease)}
-.cr-expand.is-open{grid-template-rows:1fr}
-.cr-expand>div{overflow:hidden;min-height:0}
-.cr-expand-in{display:grid;gap:var(--cr-s2);padding-top:var(--cr-s2);font-size:var(--cr-t14);color:var(--cr-muted-light)}
-.cr-expand-in strong{color:var(--cr-on-light)}
-.cr-expand-in li{display:flex;gap:8px;align-items:flex-start;color:var(--cr-on-light)}
-.cr-expand-in li svg{color:var(--cr-red);flex:none;margin-top:3px}
+/* car detail (full-screen modal) */
+.cr-detail{position:fixed;inset:0;z-index:130;background:var(--cr-white);color:var(--cr-on-light);overflow-y:auto;overscroll-behavior:contain;animation:cr-modal-in 200ms var(--cr-ease)}
+.cr-detail-bar{position:sticky;top:0;z-index:var(--cr-z-raised);display:flex;align-items:center;justify-content:space-between;gap:var(--cr-s3);padding:var(--cr-s2) var(--cr-gut);background:var(--cr-ink);color:var(--cr-on-dark)}
+.cr-detail-bar>div{display:grid;gap:2px;min-width:0}
+.cr-detail-bar small{font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.16em;text-transform:uppercase;color:var(--cr-red-lite)}
+.cr-detail-bar b{font:800 clamp(1.125rem,2.8vw,1.5rem)/1.1 var(--cr-display);color:#fff;overflow-wrap:anywhere}
+.cr-detail-close{width:44px;height:44px;display:grid;place-items:center;flex:none;background:#fff;color:var(--cr-ink);border-radius:var(--cr-r-sm);transition:background-color var(--cr-dur) var(--cr-ease),color var(--cr-dur) var(--cr-ease)}
+.cr-detail-close:hover{background:var(--cr-red);color:#fff}
+.cr-detail-hero{position:relative;aspect-ratio:16/9;background:var(--cr-stage);overflow:hidden;--cr-cut:20px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut))}
+.cr-detail-hero img{width:100%;height:100%;object-fit:cover;transform:translateY(-10%)}
+.cr-detail-hero .cr-ph{background:transparent}
+.cr-detail-hero .cr-ph{background:transparent}
+.cr-detail-hero-tag{position:absolute;top:12px;left:12px;z-index:var(--cr-z-base);background:var(--cr-ink);color:#fff;padding:7px 10px;font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.08em;text-transform:uppercase}
+.cr-detail-hero-price{position:absolute;right:12px;bottom:12px;z-index:var(--cr-z-base);background:rgba(20,18,17,.88);color:#fff;padding:10px 14px;display:grid;gap:2px;text-align:right}
+.cr-detail-hero-price small{font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.cr-detail-hero-price b{font:900 clamp(1.5rem,3.6vw,2rem)/1 var(--cr-display);color:#fff;font-variant-numeric:tabular-nums}
+.cr-detail-fig{position:relative;aspect-ratio:2/1;background:var(--cr-stage);overflow:hidden;--cr-cut:20px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut))}
+.cr-detail-fig img{width:100%;height:100%;object-fit:cover;object-position:center center}
+.cr-detail-fig .cr-ph{background:transparent}
+.cr-detail-tag{position:absolute;top:12px;left:12px;z-index:var(--cr-z-base);background:var(--cr-ink);color:#fff;padding:7px 10px;font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.08em;text-transform:uppercase}
+.cr-detail-wrap{width:100%;max-width:calc(var(--cr-max) + 2*var(--cr-gut));margin-inline:auto;padding:var(--cr-s4) var(--cr-gut) var(--cr-s4);display:grid;gap:var(--cr-s5);align-content:start}
+.cr-detail-body{display:grid;gap:var(--cr-s5);align-content:start}
+.cr-detail-col{display:grid;gap:var(--cr-s4);align-content:start}
+.cr-detail-title{font:900 clamp(1.75rem,4vw,2.5rem)/1.05 var(--cr-display);color:var(--cr-on-light);letter-spacing:-.02em}
+.cr-detail-sub{font:700 var(--cr-t14)/1.3 var(--cr-body);color:var(--cr-muted-light)}
+.cr-detail-desc{color:var(--cr-muted-light);max-width:62ch;line-height:1.6}
+.cr-detail-sec{display:grid;gap:var(--cr-s2);align-content:start}
+.cr-detail-sec h3{font:900 var(--cr-t18,1.125rem)/1.15 var(--cr-display);color:var(--cr-on-light);letter-spacing:-.01em}
+.cr-detail-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cr-s2) var(--cr-s3);padding-block:var(--cr-s3);border-block:1px solid var(--cr-line);list-style:none}
+.cr-detail-specs li{display:flex;align-items:center;gap:8px;font-size:var(--cr-t14);color:var(--cr-on-light);min-width:0}
+.cr-detail-specs svg{color:var(--cr-red);flex:none}
+.cr-detail-note{display:flex;gap:8px;align-items:flex-start;margin-top:var(--cr-s2);font-size:var(--cr-t14);color:var(--cr-muted-light)}
+.cr-detail-note svg{color:var(--cr-red);flex:none;margin-top:3px}
+.cr-detail-perks{display:grid;gap:8px}
+.cr-detail-perks li{display:flex;gap:8px;align-items:flex-start;font-size:var(--cr-t14);color:var(--cr-on-light)}
+.cr-detail-perks svg{color:var(--cr-red);flex:none;margin-top:3px}
+.cr-price-table{display:grid}
+.cr-price-head,.cr-price-row{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr}
+.cr-price-head{font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.08em;text-transform:uppercase;color:var(--cr-muted-light);border-bottom:1px solid var(--cr-line)}
+.cr-price-head span{padding:6px 0}
+.cr-price-head span:not(:first-child){text-align:right}
+.cr-price-row{border-bottom:1px solid var(--cr-line)}
+.cr-price-row:last-child{border-bottom:0}
+.cr-price-row span{padding:8px 0;font-size:var(--cr-t14);color:var(--cr-on-light)}
+.cr-price-row span:not(:first-child){text-align:right;font:800 var(--cr-t14)/1.2 var(--cr-display);font-variant-numeric:tabular-nums}
+.cr-price-row span:first-child{color:var(--cr-on-light);font-weight:700}
+.cr-term-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cr-s2)}
+.cr-term-cell{display:grid;gap:4px;background:var(--cr-cream);padding:10px;text-align:center;border:1px solid var(--cr-line)}
+.cr-term-days{font:700 var(--cr-t12)/1.2 var(--cr-body);color:var(--cr-muted-light)}
+.cr-term-cell b{font:900 var(--cr-t16)/1 var(--cr-display);color:var(--cr-red);font-variant-numeric:tabular-nums}
+@media (min-width:600px){.cr-term-table{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cr-detail-cta{display:grid;gap:var(--cr-s2);margin-top:var(--cr-s2)}
+.cr-detail-cta--mobile{display:none}
+@media (max-width:899px){.cr-detail-cta--desktop{display:none}.cr-detail-cta--mobile{display:grid}}
+.cr-detail-titleblock{display:grid;gap:var(--cr-s2)}
+.cr-detail-titleblock--mobile{display:none}
+.cr-detail-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--cr-s2);padding:var(--cr-s4) var(--cr-gut) var(--cr-s6);border-top:1px solid var(--cr-line);background:transparent}
+@media (max-width:899px){
+  .cr-detail-titleblock--mobile{display:grid}
+  .cr-detail-titleblock--desktop{display:none}
+  .cr-detail-navname{display:none !important}
+}
+.cr-detail-navbtn{display:grid;grid-template-columns:56px 1fr;gap:var(--cr-s2);align-items:center;padding:var(--cr-s2);background:#fff;color:var(--cr-on-light);border:1px solid var(--cr-line);text-align:left;transition:background-color var(--cr-dur) var(--cr-ease),border-color var(--cr-dur) var(--cr-ease),transform var(--cr-dur) var(--cr-ease)}
+.cr-detail-navbtn:hover:not(:disabled){border-color:var(--cr-ink);background:var(--cr-stage)}
+.cr-detail-navbtn:disabled{opacity:.35;cursor:not-allowed}
+.cr-detail-navbtn img{width:56px;height:44px;object-fit:cover}
+.cr-detail-navbtn small{display:block;font:700 var(--cr-t12)/1.2 var(--cr-body);letter-spacing:.12em;text-transform:uppercase;color:var(--cr-muted-light)}
+.cr-detail-navbtn b{display:block;font:800 var(--cr-t14)/1.25 var(--cr-display);color:var(--cr-on-light);overflow-wrap:anywhere}
+.cr-detail-navbtn--next{grid-template-columns:1fr 56px;text-align:right}
+.cr-detail-navbtn--next img{order:2}
+.cr-detail-navbtn--next>div{order:1}
+
+@media (min-width:900px){
+  .cr-detail-wrap{padding:var(--cr-s5) var(--cr-gut) var(--cr-s4)}
+  .cr-detail-body{grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:var(--cr-s6)}
+  .cr-detail-nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-inline:var(--cr-gut)}
+}
 
 /* rates */
 .cr-rt{width:100%;border-collapse:collapse;display:none;color:var(--cr-on-light)}
@@ -433,7 +514,26 @@ const CSS = `
 .cr-req li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--cr-s3);padding:var(--cr-s4) 0;border-bottom:1px solid var(--cr-ln)}
 .cr-req-n{font:900 2.25rem/1 var(--cr-display);color:var(--cr-accent);font-variant-numeric:tabular-nums}
 .cr-req h3{font:800 var(--cr-t20)/1.2 var(--cr-display);color:var(--cr-fg);margin-bottom:8px}
+.cr-req-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px var(--cr-s3);margin-bottom:8px}
+.cr-req-head h3{margin-bottom:0}
 .cr-req p{font-size:var(--cr-t14);color:var(--cr-fg-2);max-width:56ch}
+.cr-req-example{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0;background:none;color:var(--cr-fg-2);font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.04em;transition:color var(--cr-dur) var(--cr-ease)}
+.cr-req-example svg{color:var(--cr-accent);transition:color var(--cr-dur) var(--cr-ease)}
+.cr-req-example:hover{color:var(--cr-accent);text-decoration:underline;text-underline-offset:4px}
+.cr-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:var(--cr-s4);background:rgba(20,18,17,.86);overflow-y:auto;animation:cr-modal-in 200ms var(--cr-ease)}
+.cr-modal-in{width:min(720px,100%);background:#fff;color:var(--cr-on-light);box-shadow:var(--cr-sh2);border-top:6px solid var(--cr-red);
+  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);animation:cr-modal-pop 220ms var(--cr-ease)}
+.cr-modal.is-closing{animation:cr-modal-out 180ms var(--cr-ease) forwards}
+.cr-modal.is-closing .cr-modal-in{animation:cr-modal-pop-out 180ms var(--cr-ease) forwards}
+@keyframes cr-modal-in{from{opacity:0}to{opacity:1}}
+@keyframes cr-modal-out{from{opacity:1}to{opacity:0}}
+@keyframes cr-modal-pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes cr-modal-pop-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.98)}}
+.cr-modal-head{display:flex;align-items:center;justify-content:space-between;gap:var(--cr-s3);padding:var(--cr-s4)}
+.cr-modal-head h3{font:800 var(--cr-t20)/1.2 var(--cr-display);color:var(--cr-on-light)}
+.cr-modal-close{width:44px;height:44px;display:grid;place-items:center;flex:none;background:var(--cr-ink);color:#fff;border-radius:var(--cr-r-sm);transition:background-color var(--cr-dur) var(--cr-ease)}
+.cr-modal-close:hover{background:var(--cr-red);color:#fff}
+.cr-modal-img{display:block;width:100%;max-height:70vh;object-fit:contain;background:var(--cr-cream)}
 @media (min-width:900px){.cr-req{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--cr-s8)}.cr-req li{grid-template-columns:88px minmax(0,1fr)}.cr-req-n{font-size:3rem}}
 
 /* why choose us */
@@ -474,11 +574,18 @@ const CSS = `
 .cr-about p+p{margin-top:var(--cr-s3)}
 .cr-about-text p{color:var(--cr-fg-2);max-width:62ch}
 .cr-about-side{display:grid;gap:var(--cr-s4);align-content:start}
-.cr-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--cr-ln)}
-.cr-stats>div{padding:var(--cr-s3) var(--cr-s3) var(--cr-s3) 0;border-bottom:1px solid var(--cr-ln)}
-.cr-stats>div:nth-child(even){padding-left:var(--cr-s3);border-left:1px solid var(--cr-ln)}
-.cr-stats b{display:block;font:900 clamp(2rem,4vw,3rem)/1 var(--cr-display);color:var(--cr-fg);font-variant-numeric:tabular-nums}
+.cr-stats-wrap{grid-column:1/-1;margin-top:var(--cr-s2)}
+.cr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--cr-ln)}
+.cr-stats>div{padding:var(--cr-s3);border-left:1px solid var(--cr-ln)}
+.cr-stats>div:first-child{padding-left:0;border-left:0}
+.cr-stats>div:last-child{padding-right:0}
+.cr-stats b{display:block;font:900 clamp(1.75rem,4vw,3rem)/1 var(--cr-display);color:var(--cr-fg);font-variant-numeric:tabular-nums}
 .cr-stats span{font-size:var(--cr-t14);color:var(--cr-fg-2)}
+@media (max-width:599px){
+  .cr-stats>div{padding:var(--cr-s2) 6px}
+  .cr-stats>div:first-child{padding-left:0;border-left:0}
+  .cr-stats span{font-size:.6875rem;line-height:1.3}
+}
 @media (min-width:1024px){.cr-about{grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:var(--cr-s8)}}
 
 /* testimonials */
@@ -512,6 +619,59 @@ const CSS = `
 .cr-past-card figcaption b{display:block;font:800 var(--cr-t14)/1.2 var(--cr-display);color:#fff}
 .cr-past-card figcaption span{display:block;font-size:var(--cr-t12);color:rgba(255,255,255,.82)}
 @media (min-width:600px){.cr-past-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cr-s3)}}
+@media (min-width:1024px){.cr-past-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cr-past-more{display:none;margin-top:var(--cr-s4)}
+@media (max-width:599px){
+  .cr-past-grid:not(.is-expanded) li:nth-child(n+5){display:none}
+  .cr-past-more{display:inline-flex}
+}
+
+/* tiktok reels deck */
+.cr-tiktok-deck{position:relative;isolation:isolate;margin-top:var(--cr-s5);background:transparent;color:var(--cr-on-light);padding-block:var(--cr-s4) var(--cr-s5);overflow:hidden;
+  clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
+.cr-tiktok-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--cr-s3);padding:var(--cr-s2) var(--cr-gut) 0}
+.cr-tiktok-follow{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 var(--cr-s4);background:var(--cr-ink);color:#fff;--cr-cut:12px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut));
+  transition:background-color var(--cr-dur) var(--cr-ease),color var(--cr-dur) var(--cr-ease),transform var(--cr-dur) var(--cr-ease)}
+.cr-tiktok-follow svg{flex:none}
+.cr-tiktok-follow span{display:grid;gap:3px}
+.cr-tiktok-follow b{font:800 var(--cr-t14)/1.1 var(--cr-body)}
+.cr-tiktok-follow small{font:600 var(--cr-t12)/1.1 var(--cr-body);color:rgba(255,255,255,.7);transition:color var(--cr-dur) var(--cr-ease)}
+.cr-tiktok-follow:hover{background:var(--cr-red);color:#fff;transform:translateY(-2px)}
+.cr-tiktok-follow:hover small{color:rgba(255,255,255,.82)}
+.cr-tiktok .cr-arrow{background:var(--cr-ink);color:#fff}
+.cr-tiktok .cr-arrow:hover{background:var(--cr-red);color:#fff}
+.cr-tiktok .cr-arrows{margin-left:auto}
+.cr-tiktok-rail{display:flex;align-items:flex-start;gap:6px;list-style:none;margin:var(--cr-s3) 0 0;padding:var(--cr-s2) var(--cr-gut) var(--cr-s6);
+  overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--cr-gut);overscroll-behavior-x:contain;
+  scrollbar-width:none;-ms-overflow-style:none}
+.cr-tiktok-rail::-webkit-scrollbar{display:none}
+.cr-reel{flex:0 0 min(46vw,200px);scroll-snap-align:start;display:block;
+  transform:translateY(var(--cr-dy,0px));transition:transform 400ms var(--cr-ease)}
+.cr-reel-frame{position:relative;aspect-ratio:9/16;background:transparent;border:1px solid rgba(20,18,17,.14);overflow:hidden;--cr-cut:14px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut));
+  transition:border-color var(--cr-dur) var(--cr-ease)}
+.cr-reel:hover .cr-reel-frame,.cr-reel:focus-within .cr-reel-frame{border-color:rgba(20,18,17,.45)}
+.cr-reel-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:transparent}
+.cr-reel-play{position:absolute;inset:0;z-index:2;display:grid;place-items:center;width:100%;height:100%;
+  background:linear-gradient(180deg,rgba(20,18,17,.08),rgba(20,18,17,.42));
+  transition:background-color var(--cr-dur) var(--cr-ease)}
+.cr-reel-play span{width:44px;height:44px;display:grid;place-items:center;background:var(--cr-red);color:#fff;--cr-cut:12px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut));
+  box-shadow:0 12px 30px rgba(20,18,17,.28);
+  transition:transform var(--cr-dur) var(--cr-ease),background-color var(--cr-dur) var(--cr-ease),color var(--cr-dur) var(--cr-ease)}
+.cr-reel-play svg{margin-left:3px}
+.cr-reel-play:hover span{transform:scale(1.06);background:#fff;color:var(--cr-red)}
+
+@media (min-width:900px){
+  .cr-reel{flex-basis:216px}
+  .cr-tiktok-rail{gap:8px;padding-block:var(--cr-s3) var(--cr-s6)}
+}
+.cr-tiktok-mobile-nav{display:none}
+@media (max-width:599px){
+  .cr-tiktok .cr-arrows{display:none}
+  .cr-tiktok-mobile-nav{display:flex;justify-content:center;gap:var(--cr-s2);padding:0 var(--cr-gut) var(--cr-s3)}
+}
 
 /* FAQ grouped */
 .cr-faq-group{display:grid;gap:var(--cr-s3);padding-block:var(--cr-s5);border-top:3px solid var(--cr-ink)}
@@ -532,7 +692,26 @@ const CSS = `
 /* contact */
 .cr-cpanel{display:grid;background:var(--cr-ink);color:var(--cr-on-dark);color-scheme:dark;--cr-fg:var(--cr-on-dark);--cr-fg-2:var(--cr-muted-dark);--cr-accent:var(--cr-highlight-dark);--cr-ln:var(--cr-line-dark)}
 .cr-cinfo{display:grid;gap:var(--cr-s4);align-content:start;padding:var(--cr-s5) var(--cr-s4);background:var(--cr-ink-2);color:var(--cr-on-dark)}
-.cr-cinfo .cr-photo{aspect-ratio:16/9}
+.cr-fbcard{position:relative;display:grid;gap:var(--cr-s3);padding:var(--cr-s5) var(--cr-s4) var(--cr-s4);background:#fff;color:var(--cr-ink);--cr-cut:18px;overflow:hidden;box-shadow:var(--cr-sh1);
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut));
+  transition:transform var(--cr-dur) var(--cr-ease),box-shadow var(--cr-dur) var(--cr-ease)}
+.cr-fbcard::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--cr-red)}
+.cr-fbcard:hover{transform:translateY(-4px);box-shadow:var(--cr-sh2)}
+.cr-fbcard-head{display:flex;align-items:center;gap:12px}
+.cr-fbcard-head b{flex:1;min-width:0;font:900 clamp(1.1875rem,2.2vw,2rem)/1.05 var(--cr-display);letter-spacing:-.02em;color:var(--cr-ink);white-space:nowrap}
+.cr-fbcard-ico{width:48px;height:48px;display:grid;place-items:center;flex:none;background:var(--cr-ink);color:#fff;--cr-cut:12px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut))}
+.cr-fbcard-badge{display:inline-flex;align-items:center;justify-self:start;gap:7px;padding:7px 10px;background:var(--cr-cream);color:var(--cr-ink);font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.04em;border-radius:var(--cr-r-sm)}
+.cr-fbcard-badge i{width:7px;height:7px;border-radius:50%;background:#1E8A4C;animation:cr-pulse 2.4s var(--cr-ease) infinite}
+.cr-fbcard-sub{display:block;font-size:var(--cr-t14);line-height:1.5;color:var(--cr-muted-light);max-width:44ch}
+.cr-fbcard-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 var(--cr-s4);background:var(--cr-ink);color:#fff;font:700 .9375rem/1.1 var(--cr-body);--cr-cut:12px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut));
+  transition:background-color var(--cr-dur) var(--cr-ease)}
+.cr-fbcard-cta svg{flex:none;transition:transform var(--cr-dur) var(--cr-ease)}
+.cr-fbcard:hover .cr-fbcard-cta{background:var(--cr-red)}
+.cr-fbcard:hover .cr-fbcard-cta svg{transform:translateX(3px)}
+.cr-fbcard:focus-visible{clip-path:none}
+@media (max-width:599px){.cr-fbcard{padding-left:var(--cr-s3);padding-right:var(--cr-s3)}.cr-fbcard-head b{font-size:1.1875rem}}
 .cr-cinfo h3,.cr-cform h3{font:800 var(--cr-t28)/1.1 var(--cr-display);color:var(--cr-on-dark)}
 .cr-clist{display:grid;gap:var(--cr-s3)}
 .cr-clist li{display:flex;gap:12px;align-items:flex-start;color:var(--cr-on-dark);font-size:var(--cr-t14)}
@@ -592,30 +771,136 @@ type Group = "Economy" | "Family" | "Group & Cargo";
 interface Car {
   id: string;
   name: string;
+  brand: string;
+  year: number;
   category: string;
   group: Group;
   seats: number;
   transmission: string;
   fuel: string;
-  luggage: string;
+  engine: string;
+  mileage: string;
   rate: number;
   desc: string;
   bestFor: string;
   perks: string[];
+
+  pricing: {
+    withinBulacan: { "12hrs"?: number; "24hrs": number };
+    outsideBulacan: { "12hrs"?: number; "24hrs": number };
+    anywhereLuzon: { "24hrs": number };
+    longTerm: { days: number[]; rates: number[] };
+  };
 }
 
 const CARS: Car[] = [
-  { id: "car-1", name: "Compact Hatchback", category: "Hatchback", group: "Economy", seats: 5, transmission: "Automatic", fuel: "Gasoline", luggage: "2 medium bags", rate: 1500, desc: "Easy to park and light on fuel, ideal for city errands and short trips around Metro Manila.", bestFor: "Solo travelers, couples, and city driving", perks: ["Aircon and Bluetooth audio", "Phone holder and USB charger", "Fuel-efficient for daily use"] },
-  { id: "car-2", name: "City Sedan", category: "Sedan", group: "Economy", seats: 5, transmission: "Automatic", fuel: "Gasoline", luggage: "3 medium bags", rate: 1800, desc: "A comfortable cabin and a proper trunk for airport runs, business meetings, and weekend drives.", bestFor: "Business travelers and airport transfers", perks: ["Quiet, comfortable ride", "Phone holder and USB charger", "Full trunk for luggage"] },
-  { id: "car-3", name: "Compact SUV", category: "SUV", group: "Family", seats: 5, transmission: "Automatic", fuel: "Gasoline", luggage: "3 large bags", rate: 2500, desc: "Higher ride height and extra space for family trips to Tagaytay, Batangas, and beyond.", bestFor: "Families and provincial road trips", perks: ["Higher ground clearance", "Rear aircon vents", "Room for strollers and coolers"] },
-  { id: "car-4", name: "7-Seater MPV", category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", luggage: "4 bags (last row folded)", rate: 2800, desc: "Three rows for the whole family, with room for luggage when you fold the last row.", bestFor: "Big families and airport pickups", perks: ["Three rows, easy boarding", "Rear aircon and charging ports", "Child seat available as add-on"] },
-  { id: "car-5", name: "Passenger Van", category: "Van", group: "Group & Cargo", seats: 12, transmission: "Manual", fuel: "Diesel", luggage: "8 large bags", rate: 3800, desc: "Group tours, airport transfers, and barkada trips; add a driver if you prefer not to drive.", bestFor: "Group tours and company outings", perks: ["Seats up to 12 passengers", "Dual aircon", "Driver service available"] },
-  { id: "car-6", name: "Double-Cab Pickup", category: "Pickup", group: "Group & Cargo", seats: 5, transmission: "Automatic", fuel: "Diesel", luggage: "Open cargo bed", rate: 3200, desc: "Handles rough roads and bulky loads, good for provincial trips and moving day.", bestFor: "Outdoor trips and heavy cargo", perks: ["Strong on rough roads", "Open bed for bulky items", "Five-seat double cab"] },
+  {
+    id: "car-1",
+    name: "Nissan Sylphy",
+    brand: "Nissan",
+    year: 2019,
+    category: "Sedan",
+    group: "Economy",
+    seats: 5,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    engine: "1.6L",
+    mileage: "Unlimited mileage within declared destinations",
+    rate: 1095,
+    desc: "A spacious and comfortable sedan with a smooth ride, perfect for family trips, business travel, and everyday driving.",
+    bestFor: "Families, business travelers, and long-distance trips",
+    perks: [
+      "5-seater capacity",
+      "Unlimited mileage within declared destinations",
+      "Comfortable sedan interior",
+      "Automatic transmission",
+    ],
+    pricing: {
+      withinBulacan: { "12hrs": 1095, "24hrs": 1495 },
+      outsideBulacan: { "12hrs": 1295, "24hrs": 1795 },
+      anywhereLuzon: { "24hrs": 2095 },
+      longTerm: {
+        days: [3, 5, 7, 10, 15, 30],
+        rates: [1995, 1895, 1795, 1695, 1595, 1495],
+      },
+    },
+  },
+  {
+    id: "car-2",
+    name: "Honda City RS",
+    brand: "Honda",
+    year: 2025,
+    category: "Sedan",
+    group: "Economy",
+    seats: 5,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    engine: "1.5L",
+    mileage: "Unlimited mileage within declared destinations",
+    rate: 1195,
+    desc: "A modern and stylish sedan offering a comfortable driving experience, excellent for city drives, business trips, and weekend getaways.",
+    bestFor: "Couples, business travelers, and city driving",
+    perks: [
+      "5-seater capacity",
+      "Unlimited mileage within declared destinations",
+      "Sporty RS styling",
+      "Modern and comfortable interior",
+    ],
+    pricing: {
+      withinBulacan: { "12hrs": 1195, "24hrs": 1895 },
+      outsideBulacan: { "12hrs": 1495, "24hrs": 2195 },
+      anywhereLuzon: { "24hrs": 2495 },
+      longTerm: {
+        days: [3, 5, 7, 10, 15, 30],
+        rates: [2395, 2295, 2195, 2095, 1995, 1895],
+      },
+    },
+  },
+  {
+    id: "car-3",
+    name: "Mitsubishi Mirage GLS",
+    brand: "Mitsubishi",
+    year: 2024,
+    category: "Hatchback",
+    group: "Economy",
+    seats: 5,
+    transmission: "Automatic",
+    fuel: "Gasoline",
+    engine: "1.2L",
+    mileage: "Unlimited mileage within declared destinations",
+    rate: 1195,
+    desc: "A compact and fuel-efficient hatchback that's easy to maneuver and park, ideal for everyday errands and budget-friendly trips.",
+    bestFor: "Solo travelers, couples, and budget-conscious renters",
+    perks: [
+      "5-seater capacity",
+      "Unlimited mileage within declared destinations",
+      "Compact and easy to park",
+      "Fuel-efficient gasoline engine",
+    ],
+    pricing: {
+      withinBulacan: { "12hrs": 1195, "24hrs": 1695 },
+      outsideBulacan: { "12hrs": 1395, "24hrs": 1995 },
+      anywhereLuzon: { "24hrs": 2295 },
+      longTerm: {
+        days: [3, 5, 7, 10, 15, 30],
+        rates: [2195, 2095, 1995, 1895, 1795, 1695],
+      },
+    },
+  },
+  { id: "car-4", name: "Mitsubishi Mirage G4", brand: "Mitsubishi", year: 2026, category: "Sedan", group: "Economy", seats: 5, transmission: "Automatic", fuel: "Gasoline", engine: "1.2L", mileage: "Unlimited mileage within declared destinations", rate: 1195, desc: "A compact and fuel-efficient sedan, ideal for everyday errands, city driving, and comfortable budget-friendly trips.", bestFor: "Couples, small families, and city driving", perks: ["5-seater capacity", "Unlimited mileage within declared destinations", "Fuel-efficient 1.2L engine", "Compact and comfortable sedan"], pricing: { withinBulacan: { "12hrs": 1195, "24hrs": 1695 }, outsideBulacan: { "12hrs": 1395, "24hrs": 1995 }, anywhereLuzon: { "24hrs": 2295 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2195, 2095, 1995, 1895, 1795, 1695] } } },
+  { id: "car-5", name: "Mitsubishi Destinator GLX", brand: "Mitsubishi", year: 2026, category: "SUV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L Turbocharged", mileage: "Unlimited mileage within declared destinations", rate: 2495, desc: "A spacious 7-seater SUV with a turbocharged engine, designed for comfortable family adventures and long-distance road trips.", bestFor: "Families, group travel, and provincial road trips", perks: ["7-seater capacity", "1.5L turbocharged gasoline engine", "Unlimited mileage within declared destinations", "Spacious SUV interior"], pricing: { withinBulacan: { "12hrs": 2495, "24hrs": 3195 }, outsideBulacan: { "12hrs": 2695, "24hrs": 3395 }, anywhereLuzon: { "24hrs": 3495 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [3195, 3095, 2995, 2895, 2695, 2495] } } },
+  { id: "car-6", name: "Toyota Innova XE", brand: "Toyota", year: 2026, category: "MPV", group: "Family", seats: 8, transmission: "Automatic", fuel: "Diesel", engine: "2.8L", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A spacious and dependable family MPV with seating for eight passengers, perfect for family vacations and group transportation.", bestFor: "Large families, group trips, and airport transfers", perks: ["8-seater capacity", "2.8L diesel engine", "Unlimited mileage within declared destinations", "Spacious passenger cabin"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
+  { id: "car-7", name: "Toyota Innova XE Red", brand: "Toyota", year: 2024, category: "MPV", group: "Family", seats: 8, transmission: "Automatic", fuel: "Diesel", engine: "2.8L", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A versatile 8-seater family MPV with a distinctive red exterior, offering generous passenger space for comfortable group journeys.", bestFor: "Large families and group transportation", perks: ["8-seater capacity", "2.8L diesel engine", "Unlimited mileage within declared destinations", "Distinctive red exterior"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
+  { id: "car-8", name: "Mitsubishi Xpander GLS", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A practical and spacious 7-seater MPV with a comfortable interior, perfect for family outings and weekend adventures.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "Spacious and versatile interior"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
+  { id: "car-9", name: "Mitsubishi Xpander GLS Gray", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A stylish gray 7-seater MPV offering generous cabin space and comfortable driving for family trips and group travel.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "Gray exterior finish"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
+  { id: "car-10", name: "Mitsubishi Xpander GLS White", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A clean and modern white 7-seater MPV, providing a comfortable and spacious ride for families and group adventures.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "White exterior finish"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
+  { id: "car-11", name: "Nissan Navara", brand: "Nissan", year: 2020, category: "Pickup", group: "Group & Cargo", seats: 5, transmission: "Automatic", fuel: "Diesel", engine: "2.5L", mileage: "Unlimited mileage within declared destinations", rate: 1795, desc: "A capable double-cab pickup built for versatility, provincial travel, outdoor adventures, and transporting bulky cargo.", bestFor: "Outdoor trips, provincial travel, and cargo", perks: ["5-seater double cab", "2.5L diesel engine", "Unlimited mileage within declared destinations", "Open cargo bed"], pricing: { withinBulacan: { "12hrs": 1795, "24hrs": 2395 }, outsideBulacan: { "12hrs": 1995, "24hrs": 2595 }, anywhereLuzon: { "24hrs": 2995 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2495, 2295] } } },
 ];
-const MIN_RATE = Math.min(...CARS.map((c) => c.rate));
-const FILTERS: string[] = ["All", "Economy", "Family", "Group & Cargo"];
+const MIN_RATE = Math.min(...CARS.map((c) => c.pricing.withinBulacan["24hrs"]));
+const FILTERS: string[] = ["All", ...Array.from(new Set(CARS.map((c) => c.group)))];
 
 const php = (n: number): string => `PHP ${n.toLocaleString("en-US")}`;
+const peso = (n: number): string => `₱${n.toLocaleString("en-US")}`;
 
 interface RateRow { group: Group; examples: string; daily: number; weekly: number; monthly: number }
 const RATE_ROWS: RateRow[] = [
@@ -636,7 +921,7 @@ const ADDONS: { name: string; note: string; price: string }[] = [
   { name: "Driver service", note: "8 hours a day, fuel and meals not included", price: "PHP 1,500 / day" },
   { name: "Child seat", note: "Infant to booster, installed for you", price: "PHP 200 / day" },
   { name: "Extra driver", note: "Must meet the same license rules", price: "PHP 300 / day" },
-  { name: "Delivery and pickup", note: "Within Las Piñas, Parañaque, and Muntinlupa", price: "from PHP 500" },
+  { name: "Delivery and pickup", note: "Within Bulacan and nearby Metro Manila", price: "from PHP 500" },
   { name: "GPS or Wi-Fi device", note: "Pocket router or navigation unit", price: "PHP 250 / day" },
   { name: "Toll RFID", note: "Loaded tag; toll charges billed at cost", price: "PHP 150 / rental" },
 ];
@@ -646,21 +931,41 @@ const POLICIES: Item[] = [
   { icon: "clock", title: "Late-return policy", text: "A 1-hour grace period, then PHP 300 per hour for up to 5 hours. Beyond that, an additional rental day is charged. Call us if you are running behind." },
 ];
 
-const REQUIREMENTS: { title: string; text: string }[] = [
-  { title: "Valid driver’s license", text: "Renters must be at least 21 years old with a minimum of 2 years of driving experience. A professional or non-professional license is accepted; student permits are not." },
-  { title: "Government-issued ID", text: "Bring one valid government ID with photo and address, such as a UMID, passport, or postal ID. We verify and copy it at pickup." },
-  { title: "Foreign guests", text: "Present your passport, your home-country license, and an International Driving Permit. Your license must be in English or accompanied by a translation." },
-  { title: "Security deposit", text: "PHP 5,000 for Economy, PHP 8,000 for Family, and PHP 10,000 for Group & Cargo. Refunded within 3 working days after return if there is no damage, fines, or fuel shortfall." },
-  { title: "Accepted payments", text: "Cash, GCash, Maya, and bank transfer. Credit cards are accepted with a 3% processing fee. Rental fees are settled at pickup." },
-  { title: "Return condition and liability", text: "Return the car with the agreed fuel level, reasonably clean, and smoke-free. The renter is liable for traffic violations, tolls, and damage beyond the insurance participation." },
+interface Requirement { title: string; text: string; example: ImgEntry }
+const REQUIREMENTS: Requirement[] = [
+  {
+    title: "Driver's License",
+    text: "Bring your original, valid driver's license — professional or non-professional. It must be unexpired, undamaged, and presented in person at pickup. Photocopies, digital copies, and student permits are not accepted. Renters must be at least 21 years old and have at least two years of driving experience.",
+    example: { label: "Example driver's license", url: "/centralAuto/redDriverLicence.jpg" },
+  },
+  {
+    title: "Additional Primary ID & Passport",
+    text: "Present a second government-issued ID with your photo and current residential address, such as a passport, UMID, PhilHealth ID, or postal ID. The address on this ID should match the address you give us. We verify and securely copy both IDs at the office.",
+    example: { label: "Example primary ID and passport", url: "/centralAuto/redPriamryId.jpg" },
+  },
+  {
+    title: "Latest Proof of Billing",
+    text: "Bring one recent proof of billing — a utility bill, bank statement, or credit card statement issued within the last three months. The name and address on it must match your primary ID. This helps us confirm your residence and complete the rental verification.",
+    example: { label: "Example proof of billing", url: "/centralAuto/redProofOfBilling.jpg" },
+  },
+  {
+    title: "LTMS ID & QR Code",
+    text: "Have your LTMS ID and QR code ready in the LTMS portal app or as a printed copy. Our staff scans the QR code to verify your license record and restrictions. Make sure you can log in to your LTMS account during pickup in case we need to confirm details.",
+    example: { label: "Example LTMS ID and QR code", url: "/centralAuto/redltmsidqr.jpg" },
+  },
+  {
+    title: "Flight Ticket & Reservation Fee",
+    text: "For airport pickups and out-of-town bookings, send us your flight ticket or itinerary so we can schedule the handover. A reservation fee of ₱500 per day is required to hold the unit and is deductible from your total rental cost when you confirm.",
+    example: { label: "Example flight ticket", url: "/centralAuto/reqFlightTicket.jpg" },
+  },
 ];
 
 const WHY: Item[] = [
-  { icon: "check", title: "Affordable, transparent rates", text: "Daily rates from PHP 1,500 with weekly and monthly discounts, and no surprise charges at the counter." },
-  { icon: "wrench", title: "Clean, well-maintained cars", text: "Every car is serviced on schedule and inspected before each handover." },
-  { icon: "key", title: "An easy process", text: "Send an inquiry, confirm with the office, and pick up. Paperwork takes about 15 minutes." },
-  { icon: "wheel", title: "Flexible rental options", text: "Self-drive or with a driver, from one day to a full month, with delivery if you need it." },
-  { icon: "phone", title: "Real customer support", text: "Call or message the office during your rental and get a person, not a script." },
+  { icon: "wrench", title: "Brand new & well-maintained units", text: "Every unit is new or recently refreshed, serviced, and inspected before each handover." },
+  { icon: "key", title: "Fast and easy rental process", text: "Send an inquiry, confirm with the office, and pick up. Paperwork takes about 15 minutes." },
+  { icon: "calendar", title: "Daily, weekly, and monthly rent available", text: "Rent for a day, a week, or a month, with lower rates on longer bookings." },
+  { icon: "pin", title: "Car pick-up and drop-off service to your location", text: "We can bring the car to your home, hotel, or office and collect it when you are done." },
+  { icon: "phone", title: "Customer support", text: "Call or message the office during your rental and get a real person, not a script." },
 ];
 
 const STEPS: { title: string; text: string }[] = [
@@ -671,8 +976,8 @@ const STEPS: { title: string; text: string }[] = [
 ];
 
 const STATS: { to: number; label: string; suffix?: string; decimals?: number }[] = [
-  { to: 6, label: "Cars in the fleet" },
-  { to: 900, label: "Happy renters", suffix: "+" },
+  { to: CARS.length, label: "Cars in the fleet" },
+  { to: 300, label: "Happy renters", suffix: "+" },
   { to: 4, label: "Years operating" },
   { to: 4.9, label: "Average rating", decimals: 1 },
 ];
@@ -689,13 +994,34 @@ const REVIEWS: Review[] = [
 // Gallery of customers with the car they rented. Change a url to swap the photo,
 // or the car text to match the car in the picture.
 const PAST_CUSTOMERS: { car: string; photo: ImgEntry }[] = [
-  { car: "7-Seater MPV", photo: { label: "PAST CUSTOMER 1", url: "https://scontent.fmnl17-7.fna.fbcdn.net/v/t39.30808-6/686884471_122098962458584211_4011818646993824099_n.jpg?stp=dst-jpg_tt6&cstp=mx1115x1394&ctp=s1115x1394&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=f727a1&_nc_eui2=AeFIYpepX5JY4EZBQRTV_Y95Zyd7OhBPUR1nJ3s6EE9RHXGVovJBOtRHpmri0lqZnFedr91-0eiFK_75X1t3zEI_&_nc_ohc=LWMMeI-OOnIQ7kNvwGX3Y3G&_nc_oc=AdocNQwW68hwzkL2bLGDdf18nPylLxsILGWtf7wHeTxqNaVKb5-0PbGZ7W3RFuWUazY&_nc_zt=23&_nc_ht=scontent.fmnl17-7.fna&_nc_gid=VBa7yldOyel5R2sA8KNsaw&_nc_ss=7b3a8&oh=00_AQWRPTAYaMe-HTkDtHzvhtwYXY3ZkL6Pi1KaUykkP28QbQ&oe=6B1C3AE0" } },
-  { car: "City Sedan", photo: { label: "PAST CUSTOMER 2", url: "https://scontent.fmnl17-6.fna.fbcdn.net/v/t39.30808-6/686338968_122098933376584211_3005127375150049744_n.jpg?stp=dst-jpg_tt6&cstp=mx1170x1462&ctp=s1170x1462&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=f727a1&_nc_eui2=AeFZzw0wJPDBWhA77VfZeDX95WpkJ4C-d9LlamQngL530uDYQqa_O-RwUl8C9udDKIAStioh5O8u81-Coc8--aXp&_nc_ohc=jtoPwB-vd_8Q7kNvwEv6d3N&_nc_oc=AdpunRficqQ-gygfuECpGLpCKa1_99qAEv91MTQNrvqgJcB9Zx6AeWcqy8rn1w4MJQ4&_nc_zt=23&_nc_ht=scontent.fmnl17-6.fna&_nc_gid=j4myHOo5Dq7pPn09Le8UkA&_nc_ss=7b3a8&oh=00_AQWfU3z_YDjE8dylNcuBZkkU8Mkwuy-1Glx5VeTOgLgBmw&oe=6B1C3D3C" } },
-  { car: "City Sedan", photo: { label: "PAST CUSTOMER 3", url: "https://scontent.fmnl17-4.fna.fbcdn.net/v/t39.30808-6/684870128_122098933352584211_8399161897113377313_n.jpg?stp=dst-jpg_tt6&cstp=mx1170x1463&ctp=s1170x1463&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=f727a1&_nc_eui2=AeGyfGac1H0FFXu3GaAMhlbIkWrsj_sss0SRauyP-yyzRI1InqgqUxnGOCG0SqZRUZuoYCnxFhnjvXm39Mq-JlAs&_nc_ohc=XlR_jhs3D6AQ7kNvwHiw2fp&_nc_oc=AdqVpMXaH6HXdgMpFN_8MmvOxUmzqSjThuAlhtBzRerKg_ROV8wYm47ypkjOmrMWbBc&_nc_zt=23&_nc_ht=scontent.fmnl17-4.fna&_nc_gid=lZkHYsHpPKKvyGuT3P3iXA&_nc_ss=7b3a8&oh=00_AQXnfutzG4ClSzKKCLNVcQgxm9W6X6bwNihAplhR5I7eUg&oe=6B1C589C" } },
-  { car: "7-Seater MPV", photo: { label: "PAST CUSTOMER 4", url: "https://scontent.fmnl17-7.fna.fbcdn.net/v/t39.30808-6/684266028_122098932572584211_4445988929031438156_n.jpg?stp=cp6_dst-jpg_tt6&cstp=mx1179x1474&ctp=s1179x1474&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_eui2=AeGKFoVRV_KU0Hmhg7QqDau3uiEIKq5HIUi6IQgqrkchSHlwNjrUVtbkgQixSYz61hHU1zSwpDmFr-Qi_X4798yk&_nc_ohc=hej7DoIMtcoQ7kNvwEeslJY&_nc_oc=AdqoFEZagkrGObJnmMPcBn-dNes6m1xmYYFrpvOgWKNGOj4RJ7RFhmzhhFxiudS1PBE&_nc_zt=23&_nc_ht=scontent.fmnl17-7.fna&_nc_gid=nAycXPEUz8ZVmv6agy9jTg&_nc_ss=7b3a8&oh=00_AQWYMeRGMAybT10QBk3D6paUtVjr6Ad405Ecx1qbr3lrOA&oe=6B1C6B7E" } },
-  { car: "City Sedan", photo: { label: "PAST CUSTOMER 5", url: "https://scontent.fmnl17-5.fna.fbcdn.net/v/t39.30808-6/686606515_122098932266584211_7225973536093627970_n.jpg?stp=dst-jpg_tt6&cstp=mx1170x1462&ctp=s1170x1462&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=f727a1&_nc_eui2=AeHPFGTdT5_D66rDJCbYvbcRCcMVbyWMwGEJwxVvJYzAYRBSGlC_8MUxs-Jy0hBe-9CWchATiBPjF1fE0Oc_WpEi&_nc_ohc=-lTC5Es2XvMQ7kNvwE-Fo6A&_nc_oc=AdpCFJW-GjXJ-U_asT4HKte9qmNhZ8_WXsLtGp05glVazldv2IEHdLRW-RnhdtlzdfM&_nc_zt=23&_nc_ht=scontent.fmnl17-5.fna&_nc_gid=TzaJjVAdjOEP7tth7t2vBw&_nc_ss=7b3a8&oh=00_AQX2SqGwaX2zZo8Xy5fitFfCwdFEwjF7236QUz5LeZcikA&oe=6B1C6092" } },
-  { car: "7-Seater MPV", photo: { label: "PAST CUSTOMER 6", url: "https://scontent.fmnl17-2.fna.fbcdn.net/v/t39.30808-6/686911161_122098932248584211_7909666070084608421_n.jpg?stp=dst-jpg_tt6&cstp=mx1170x1463&ctp=s1170x1463&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=f727a1&_nc_eui2=AeGcY4oA9U2yHxJE_QoEahJY490TzO3CNtjj3RPM7cI22C_s6rvJ-YVCE7YYnSeOttWLmejC3o7yJPissRIK01o0&_nc_ohc=G6RVZQXF8V0Q7kNvwGs4zEo&_nc_oc=Adq4lQt1vfQLM4ff3PMjHyys7cYpr86AC6oaWwl1GhwUf4wEICUe54IgJaZCR7sKZws&_nc_zt=23&_nc_ht=scontent.fmnl17-2.fna&_nc_gid=eMdYKpEjY_azkDsKD3YcKA&_nc_ss=7b3a8&oh=00_AQXvb9-Qo6t4fFgXLa-FCBcxFCMMg5mC8Jd95xFBLx33Bw&oe=6B1C61A1" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 1", url: "/centralAuto/proof1.jpg" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 2", url: "/centralAuto/proof2.jpg" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 3", url: "/centralAuto/proof3.jpg" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 4", url: "/centralAuto/proof4.jpg" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 5", url: "/centralAuto/proof5.jpg" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 6", url: "/centralAuto/proof6.jpg" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 7", url: "/centralAuto/proof7.jpg" } },
+  { car: "Central Auto unit", photo: { label: "PAST CUSTOMER 8", url: "/centralAuto/proof8.jpg" } },
 ];
+
+// ===== TIKTOK =====
+// Short clips from the Central Auto TikTok page. The mp4 files live in
+// public/centralAuto/tiktok so the videos play inside the page instead of
+// redirecting visitors to TikTok.
+const REEL_DROP = [40, 0];
+
+const TIKTOKS: { id: string; caption: string; video: string; poster: string }[] = [
+  { id: "7560608741960273160", caption: "Xpander GLS, kaka-unwrap lang — what if ikaw na ang mag-break in?", video: "/centralAuto/tiktok/reel-01.mp4", poster: "/centralAuto/tiktok/reel-01.jpg" },
+  { id: "7549635940491250964", caption: "Now accepting advance bookings for Midnight.", video: "/centralAuto/tiktok/reel-02.mp4", poster: "/centralAuto/tiktok/reel-02.jpg" },
+  { id: "7605891096119446792", caption: "Worry-free drives, every time — our cars are in top condition.", video: "/centralAuto/tiktok/reel-03.mp4", poster: "/centralAuto/tiktok/reel-03.jpg" },
+  { id: "7605512301277465863", caption: "Free delivery and pick-up for long-term rentals.", video: "/centralAuto/tiktok/reel-04.mp4", poster: "/centralAuto/tiktok/reel-04.jpg" },
+  { id: "7605447563000499463", caption: "A reservation fee secures your unit and your date.", video: "/centralAuto/tiktok/reel-05.mp4", poster: "/centralAuto/tiktok/reel-05.jpg" },
+  { id: "7604285373753216264", caption: "Few slots left for February, March, April, and May.", video: "/centralAuto/tiktok/reel-06.mp4", poster: "/centralAuto/tiktok/reel-06.jpg" },
+  { id: "7603963188735970580", caption: "How to book your ride with CentralAuto.", video: "/centralAuto/tiktok/reel-07.mp4", poster: "/centralAuto/tiktok/reel-07.jpg" },
+  { id: "7603633994374139157", caption: "More clips from the Central Auto fleet.", video: "/centralAuto/tiktok/reel-08.mp4", poster: "/centralAuto/tiktok/reel-08.jpg" },
+  { id: "7602091613061500178", caption: "7–8 seaters with room for the whole family.", video: "/centralAuto/tiktok/reel-09.mp4", poster: "/centralAuto/tiktok/reel-09.jpg" },
+];
+const TIKTOK_PROFILE = "https://www.tiktok.com/@centralautocarrental";
 
 interface Faq { q: string; a: string }
 const FAQ_GROUPS: { topic: string; label: string; items: Faq[] }[] = [
@@ -716,10 +1042,18 @@ const FAQ_GROUPS: { topic: string; label: string; items: Faq[] }[] = [
 ];
 
 const CONTACT = {
-  address: "Central Auto Pickup Lot, Alabang-Zapote Road, Pamplona Uno, Las Piñas City 1740",
-  phone: "+63 917 555 0142",
-  email: "hello@centralauto.ph",
+  address: "Blk 30 Lot 7 Ph7A, Grand Royale Subdivision Rd, Malolos, Bulacan",
+  phone: "0935 627 9748",
+  tel: "+639356279748",
+  whatsapp: "+63 935 627 9748",
+  whatsappHref: "https://wa.me/639356279748",
+  email: "centralautocarrentals@gmail.com",
   hours: "Daily, 8:00 AM to 8:00 PM",
+};
+const SOCIAL = {
+  facebook: "https://www.facebook.com/share/1E66nrKd47/",
+  instagram: "https://www.instagram.com/cntrlauto?gwpx=MW90MHJlc3VscTRpbg==",
+  tiktok: "https://www.tiktok.com/@centralautocarrental",
 };
 const NAV_LINKS: { id: string; label: string }[] = [
   { id: "home", label: "Home" },
@@ -730,10 +1064,10 @@ const NAV_LINKS: { id: string; label: string }[] = [
   { id: "contact", label: "Contact" },
 ];
 const TRUST: { icon: IconName; title: string; sub: string }[] = [
-  { icon: "shield", title: "Insurance included", sub: "Basic cover on every rental" },
-  { icon: "check", title: "No hidden fees", sub: "Rates quoted up front" },
-  { icon: "clock", title: "Pickup from 8 AM", sub: "Daily, by appointment" },
-  { icon: "calendar", title: `Daily rates from ${php(MIN_RATE)}`, sub: "Weekly and monthly discounts" },
+  { icon: "globe", title: "Trusted by OFWs & Balikbayan", sub: "Booked from abroad, ready at pickup" },
+  { icon: "certificate", title: "DTI-Registered", sub: "A legitimate, registered business" },
+  { icon: "car", title: "Brand new units", sub: "Fresh cars, serviced and inspected" },
+  { icon: "calendar", title: "Daily/Weekly/Long-Term Rent", sub: "From a single day to a full month" },
 ];
 
 // ===== HOOKS =====
@@ -772,6 +1106,8 @@ const ICONS = {
   pin: <><path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></>,
   wrench: <path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7z" />,
   shield: <><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18" /></>,
+  certificate: <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /><path d="M9 14l2 2 4-4" /></>,
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
@@ -781,8 +1117,12 @@ const ICONS = {
   luggage: <><rect x="5" y="7" width="14" height="13" rx="2" /><path d="M9 7V4h6v3M9 11v5M15 11v5" /></>,
   star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z" />,
   facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5z" />,
+  whatsapp: <><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.5z" /><path d="M8.9 8.3c.2-.4.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.5c-.1.2-.2.3 0 .6.3.6.8 1.1 1.3 1.5.5.4 1 .6 1.3.7.2.1.4 0 .5-.1l.5-.6c.2-.2.4-.2.5-.1l1.6.7c.2.1.3.2.3.4 0 .2 0 .9-.3 1.3-.3.4-.9.8-1.5.8-1.2.1-3-.7-4.4-2-1.4-1.3-2.2-3.1-2.1-4.2 0-.5.2-.9.4-1.1z" /></>,
   instagram: <><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.8" /><circle cx="17" cy="7" r=".6" /></>,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  eye: <><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  tiktok: <path d="M15.9 3c.3 2 1.5 3.5 3.4 3.8v2.7a7.4 7.4 0 0 1-3.4-.9v6.1a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v2.8a2.9 2.9 0 1 0 2 2.7V3z" />,
+  play: <path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none" />,
   menu: <path d="M4 7h16M4 12h16M4 17h10" />,
   plus: <path d="M12 5v14M5 12h14" />,
 };
@@ -874,7 +1214,7 @@ function HeroPhoto({ alt }: { alt: string }) {
   return <img className="cr-carimg" src={HERO_IMAGE.url} alt={alt} width={1170} height={1560} loading="eager" fetchPriority="high" decoding="async" onError={() => setBad(true)} />;
 }
 
-function PastPhoto({ img, car }: { img: ImgEntry; car: string }) {
+function PastPhoto({ img }: { img: ImgEntry }) {
   const [bad, setBad] = useState(false);
   if (bad || !img.url) {
     return (
@@ -884,7 +1224,7 @@ function PastPhoto({ img, car }: { img: ImgEntry; car: string }) {
       </div>
     );
   }
-  return <img src={img.url} alt={`A Central Auto customer with the ${car} they rented`} width={1170} height={1463} loading="lazy" decoding="async" onError={() => setBad(true)} />;
+  return <img src={img.url} alt="A Central Auto customer at pickup with their rented car" width={1170} height={1463} loading="lazy" decoding="async" onError={() => setBad(true)} />;
 }
 
 function CarImg({ id, alt, eager = false }: { id: string; alt: string; eager?: boolean }) {
@@ -1044,16 +1384,16 @@ function Hero() {
     };
   }, []);
   const fade = (d: number) => ({ "--cr-d": `${d}ms` } as CSSProperties);
-  const car = CARS[0];
+  const car = CARS.find((c) => c.id === "car-7") ?? CARS[0];
   return (
     <section id="home" ref={heroRef} className="cr-hero" aria-label="Central Auto car rental">
       <div className="cr-hero-main">
         <div className="cr-wrap">
           <div className="cr-hero-grid">
             <div className="cr-hero-copy">
-              <p className="cr-eyebrow cr-fade" style={fade(0)}>Car rental in Las Piñas</p>
+              <p className="cr-eyebrow cr-fade" style={fade(0)}>Car rental in Bulacan</p>
               <h1 className="cr-hero-brand cr-fade" style={fade(80)}>Central<b>Auto</b></h1>
-              <p className="cr-hero-sub cr-fade" style={fade(160)}>Clean cars. Fair rates. <mark className="cr-mark">Keys at 8 AM.</mark></p>
+              <p className="cr-hero-sub cr-fade" style={fade(160)}>Your next road trip <mark className="cr-mark">starts with our fleet.</mark></p>
               <p className="cr-hero-desc cr-fade" style={fade(220)}>
                 Self-drive and with-driver rentals for tourists, families, and business travelers. Insurance included, deposit refunded at return, and a car ready when you arrive.
               </p>
@@ -1065,9 +1405,9 @@ function Hero() {
                 <div className="cr-hero-rating">
                   <Stars n={5} />
                   <b>4.9</b>
-                  <span>from 900+ renters</span>
+                  <span>from 300+ renters</span>
                 </div>
-                <a className="cr-hero-call" href="tel:+639175550142">
+                <a className="cr-hero-call" href={`tel:${CONTACT.tel}`}>
                   <Icon name="phone" size={18} /> {CONTACT.phone}
                 </a>
               </div>
@@ -1078,12 +1418,12 @@ function Hero() {
                 <p className="cr-live"><i aria-hidden="true" /> Available today</p>
                 <div className="cr-hero-bar">
                   <p className="cr-hero-price">
-                    <small>From, per day</small>
-                    <span><b>{MIN_RATE.toLocaleString("en-US")}</b> PHP</span>
+                    <span>PHP <b>{car.pricing.withinBulacan["24hrs"].toLocaleString("en-US")}</b></span>
+                    <small>per day</small>
                   </p>
                   <div className="cr-hero-model">
                     <b>{car.name}</b>
-                    <span>{car.seats} seats · {car.transmission} · {car.fuel}</span>
+                    <span>{car.seats} seats · {car.transmission} · {car.fuel} · {car.year}</span>
                   </div>
                   <A id="cars" className="cr-hero-see">See the fleet <Icon name="arrow" size={16} /></A>
                 </div>
@@ -1117,9 +1457,7 @@ function Trust() {
 }
 
 // ===== FLEET =====
-function CarCard({ car }: { car: Car }) {
-  const [open, setOpen] = useState(false);
-  const moreId = `cr-more-${car.id}`;
+function CarCard({ car, onOpen }: { car: Car; onOpen: () => void }) {
   return (
     <li className="cr-car">
       <article className="cr-card">
@@ -1130,29 +1468,17 @@ function CarCard({ car }: { car: Car }) {
         <div className="cr-card-body">
           <div className="cr-card-head">
             <h3>{car.name}</h3>
-            <p className="cr-rate"><b>{php(car.rate)}</b><small>per day</small></p>
+            <p className="cr-rate"><b>{php(car.pricing.withinBulacan["24hrs"])}</b><small>per day</small></p>
           </div>
           <ul className="cr-specs" aria-label={`${car.name} specifications`}>
             <li><Icon name="seat" size={18} /> {car.seats} seats</li>
             <li><Icon name="wheel" size={18} /> {car.transmission}</li>
             <li><Icon name="fuel" size={18} /> {car.fuel}</li>
-            <li><Icon name="luggage" size={18} /> {car.luggage}</li>
+            <li><Icon name="calendar" size={18} /> {car.year}</li>
           </ul>
-          <div id={moreId} className={`cr-expand${open ? " is-open" : ""}`}>
-            <div>
-              <div className="cr-expand-in">
-                <p><strong>Best for:</strong> {car.bestFor}</p>
-                <ul>
-                  {car.perks.map((p) => (
-                    <li key={p}><Icon name="check" size={16} /> {p}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
           <div className="cr-card-actions">
-            <button type="button" className="cr-btn cr-btn--ink" aria-expanded={open} aria-controls={moreId} onClick={() => setOpen((v) => !v)}>
-              {open ? "Hide Details" : "View Details"}
+            <button type="button" className="cr-btn cr-btn--ink" aria-haspopup="dialog" onClick={onOpen}>
+              View Details
             </button>
             <A id="contact" className="cr-btn cr-btn--primary">Ask About This Car <Icon name="arrow" size={18} /></A>
           </div>
@@ -1162,8 +1488,133 @@ function CarCard({ car }: { car: Car }) {
   );
 }
 
+// Full details for one car, shown as a full-screen modal.
+function CarDetail({ cars, index, onClose, onPrev, onNext }: { cars: Car[]; index: number; onClose: () => void; onPrev: () => void; onNext: () => void }) {
+  const car = cars[index];
+  const prevCar = index > 0 ? cars[index - 1] : null;
+  const nextCar = index < cars.length - 1 ? cars[index + 1] : null;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    if (modalRef.current) modalRef.current.scrollTo({ top: 0, behavior: "smooth" });
+  }, [index]);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+  const p = car.pricing;
+  const surfaces = (o: { "12hrs"?: number; "24hrs": number }) => (
+    <>
+      {o["12hrs"] !== undefined && <span><small>12 hrs</small> {php(o["12hrs"])}</span>}
+      <span><small>24 hrs</small> {php(o["24hrs"])}</span>
+    </>
+  );
+  return (
+    <div ref={modalRef} className="cr-detail" role="dialog" aria-modal="true" aria-labelledby="cr-detail-h">
+      <div className="cr-detail-bar">
+        <div>
+          <small>Fleet details · {index + 1} of {cars.length}</small>
+          <b id="cr-detail-h">{car.name}</b>
+        </div>
+        <button ref={closeRef} type="button" className="cr-detail-close" aria-label="Close car details" onClick={onClose}><Icon name="close" size={22} /></button>
+      </div>
+            <div className="cr-detail-wrap">
+        <div className="cr-detail-body">
+          <div className="cr-detail-col">
+            <div className="cr-detail-fig">
+              <span className="cr-detail-tag">{car.category}</span>
+              <CarImg id={car.id} alt={`${car.name}, ${car.category}, available for rent`} />
+            </div>
+            <div className="cr-detail-titleblock cr-detail-titleblock--mobile">
+              <h1 className="cr-detail-title">{car.name}</h1>
+              <p className="cr-detail-sub">{car.brand} · {car.year} · {car.seats} seats · {car.transmission} · {car.fuel} <span className="cr-detail-price"><b>{peso(car.pricing.withinBulacan["24hrs"])}</b> / day</span></p>
+            </div>
+            <p className="cr-detail-desc">{car.desc}</p>
+            <div className="cr-detail-sec">
+              <h3>Best for</h3>
+              <p className="cr-detail-desc">{car.bestFor}</p>
+            </div>
+            <div className="cr-detail-sec">
+              <h3>What is included</h3>
+              <ul className="cr-detail-perks">
+                {car.perks.map((perk) => (
+                  <li key={perk}><Icon name="check" size={16} /> {perk}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="cr-detail-cta cr-detail-cta--desktop">
+              <A id="contact" className="cr-btn cr-btn--primary" onGo={onClose}>Ask About This Car <Icon name="arrow" size={18} /></A>
+            </div>
+          </div>
+          <div className="cr-detail-col">
+            <div className="cr-detail-titleblock cr-detail-titleblock--desktop">
+              <h1 className="cr-detail-title">{car.name}</h1>
+              <p className="cr-detail-sub">{car.brand} · {car.year} · {car.seats} seats · {car.transmission} · {car.fuel} <span className="cr-detail-price"><b>{peso(car.pricing.withinBulacan["24hrs"])}</b> / day</span></p>
+            </div>
+            <ul className="cr-detail-specs" aria-label={`${car.name} specifications`}>
+              <li><Icon name="car" size={18} /> {car.brand} · {car.year}</li>
+              <li><Icon name="seat" size={18} /> {car.seats} seats</li>
+              <li><Icon name="wheel" size={18} /> {car.transmission}</li>
+              <li><Icon name="fuel" size={18} /> {car.fuel} · {car.engine}</li>
+            </ul>
+            <p className="cr-detail-note"><Icon name="pin" size={18} /> {car.mileage}</p>
+            <div className="cr-detail-sec">
+              <h3>Rates</h3>
+              <div className="cr-price-table">
+                <div className="cr-price-head"><span>Location</span><span>12 hrs</span><span>24 hrs</span></div>
+                <div className="cr-price-row"><span>Within Bulacan</span><span>{p.withinBulacan["12hrs"] !== undefined ? peso(p.withinBulacan["12hrs"]!) : "—"}</span><span>{peso(p.withinBulacan["24hrs"])}</span></div>
+                <div className="cr-price-row"><span>Outside Bulacan</span><span>{p.outsideBulacan["12hrs"] !== undefined ? peso(p.outsideBulacan["12hrs"]!) : "—"}</span><span>{peso(p.outsideBulacan["24hrs"])}</span></div>
+                <div className="cr-price-row"><span>Anywhere in Luzon</span><span>—</span><span>{peso(p.anywhereLuzon["24hrs"])}</span></div>
+              </div>
+            </div>
+            <div className="cr-detail-sec">
+              <h3>Long-term, per day</h3>
+              <div className="cr-term-table">
+                {p.longTerm.days.map((d, i) => (
+                  <div key={d} className="cr-term-cell"><span className="cr-term-days">{d} days</span><b>{peso(p.longTerm.rates[i])}</b></div>
+                ))}
+              </div>
+            </div>
+            <div className="cr-detail-cta cr-detail-cta--mobile">
+              <A id="contact" className="cr-btn cr-btn--primary" onGo={onClose}>Ask About This Car <Icon name="arrow" size={18} /></A>
+            </div>
+            <nav className="cr-detail-nav" aria-label="Browse other cars">
+              <button type="button" className="cr-detail-navbtn cr-detail-navbtn--prev" disabled={!prevCar} onClick={onPrev} aria-label={prevCar ? `Previous car: ${prevCar.name}` : "No previous car"}>
+                {prevCar ? <CarImg id={prevCar.id} alt={prevCar.name} /> : <span />}
+                <div>
+                  <small>Previous</small>
+                  <b className="cr-detail-navname">{prevCar ? prevCar.name : "—"}</b>
+                </div>
+              </button>
+              <button type="button" className="cr-detail-navbtn cr-detail-navbtn--next" disabled={!nextCar} onClick={onNext} aria-label={nextCar ? `Next car: ${nextCar.name}` : "No next car"}>
+                <div>
+                  <small>Next</small>
+                  <b className="cr-detail-navname">{nextCar ? nextCar.name : "—"}</b>
+                </div>
+                {nextCar ? <CarImg id={nextCar.id} alt={nextCar.name} /> : <span />}
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Fleet() {
   const [filter, setFilter] = useState("All");
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const stripRef = useRef<HTMLUListElement>(null);
   const list = filter === "All" ? CARS : CARS.filter((c) => c.group === filter);
   const nudge = (dir: 1 | -1) => {
@@ -1178,7 +1629,7 @@ function Fleet() {
     <section id="cars" className="cr-sec cr-band--white" aria-labelledby="cr-fleet-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="split" num="01" eyebrow="Our cars" title={<span id="cr-fleet-h">Six cars, <mark className="cr-mark">ready for pickup</mark></span>} intro="Every car is cleaned, checked, and fueled before handover. Pick a category, open the details, then send the office an inquiry." />
+          <SectionHeader layout="split" num="01" eyebrow="Our cars" title={<span id="cr-fleet-h">{CARS.length} cars, <mark className="cr-mark">ready for pickup</mark></span>} intro="Every car is cleaned, checked, and fueled before handover. Pick a category, open the details, then send the office an inquiry." />
         </Reveal>
         <div className="cr-fleet-controls">
           <div className="cr-chips" role="group" aria-label="Filter cars by category">
@@ -1192,10 +1643,19 @@ function Fleet() {
           </div>
         </div>
         <ul className="cr-strip" ref={stripRef} tabIndex={0} aria-label="Rental fleet, scroll horizontally">
-          {list.map((c) => (
-            <CarCard key={c.id} car={c} />
+          {list.map((c, i) => (
+            <CarCard key={c.id} car={c} onOpen={() => setActiveIndex(i)} />
           ))}
         </ul>
+        {activeIndex !== null && (
+          <CarDetail
+            cars={list}
+            index={activeIndex}
+            onClose={() => setActiveIndex(null)}
+            onPrev={() => setActiveIndex((i) => (i !== null && i > 0 ? i - 1 : i))}
+            onNext={() => setActiveIndex((i) => (i !== null && i < list.length - 1 ? i + 1 : i))}
+          />
+        )}
       </div>
     </section>
   );
@@ -1270,20 +1730,83 @@ function Rates() {
 
 // ===== REQUIREMENTS =====
 function Requirements() {
+  const [preview, setPreview] = useState<Requirement | null>(null);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+  const openPreview = (r: Requirement) => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    setClosing(false);
+    setPreview(r);
+  };
+  const closePreview = () => {
+    setClosing(true);
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      setPreview(null);
+      setClosing(false);
+      closeTimer.current = null;
+    }, 180);
+  };
+  useEffect(() => {
+    if (!preview) return;
+    let escapeTimer: number | undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setClosing(true);
+        escapeTimer = window.setTimeout(() => {
+          setPreview(null);
+          setClosing(false);
+        }, 180);
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      if (escapeTimer !== undefined) window.clearTimeout(escapeTimer);
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [preview]);
+  useEffect(() => () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+  }, []);
   return (
     <section id="requirements" className="cr-sec cr-band--dark" aria-labelledby="cr-req-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="03" eyebrow="Requirements and terms" title={<span id="cr-req-h">What to bring on <mark className="cr-mark">pickup day</mark></span>} intro="Six things to know before you arrive. The office will confirm everything again when you inquire." />
+          <SectionHeader layout="left" num="03" eyebrow="Requirements and terms" title={<span id="cr-req-h">What to bring on <mark className="cr-mark">pickup day</mark></span>} intro="Five things to prepare before you arrive. Tap View example to see what each document should look like. The office will confirm everything again when you inquire." />
         </Reveal>
         <ol className="cr-req">
           {REQUIREMENTS.map((r, i) => (
             <li key={r.title}>
               <span className="cr-req-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              <div><h3>{r.title}</h3><p>{r.text}</p></div>
+              <div>
+                <div className="cr-req-head">
+                  <h3>{r.title}</h3>
+                  <button type="button" className="cr-req-example" aria-haspopup="dialog" onClick={() => openPreview(r)}>
+                    <Icon name="eye" size={16} /> View example
+                  </button>
+                </div>
+                <p>{r.text}</p>
+              </div>
             </li>
           ))}
         </ol>
+        {preview && (
+          <div className={`cr-modal${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="cr-example-h" onClick={closePreview}>
+            <div className="cr-modal-in" onClick={(e) => e.stopPropagation()}>
+              <div className="cr-modal-head">
+                <h3 id="cr-example-h">{preview.title} example</h3>
+                <button type="button" className="cr-modal-close" aria-label="Close example" onClick={closePreview} autoFocus><Icon name="close" size={22} /></button>
+              </div>
+              <img className="cr-modal-img" src={preview.example.url} alt={preview.example.label} width={1200} height={900} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -1348,11 +1871,13 @@ function About() {
         <Reveal className="cr-about-text">
           <p className="cr-eyebrow">06 / About us</p>
           <h2 id="cr-about-h" className="cr-pq">We started with one question: why is renting a car so complicated?</h2>
-          <p>Central Auto began as a small family-run fleet in Las Piñas, serving neighbors who needed a dependable car for a weekend or a week. Four years on, we are still a short drive from the airport, still answering our own phones, and still walking around every car with you before the keys change hands.</p>
+          <p>Central Auto began as a small family-run fleet in Malolos, Bulacan, serving neighbors who needed a dependable car for a weekend or a week. Four years on, we are still answering our own phones and still walking around every car with you before the keys change hands.</p>
           <p>Our commitment is simple: honest rates, a clean and safe car, and help when you need it. If something goes wrong on the road, call us and we will sort it out together.</p>
         </Reveal>
         <Reveal className="cr-about-side" delay={80}>
-          <Photo img={SITE_IMAGES.about} alt="Central Auto rental cars parked and ready at the pickup lot in Las Piñas" ratio="4/3" />
+          <Photo img={SITE_IMAGES.about} alt="Central Auto logo" ratio="4/3" className="cr-photo--logo" />
+        </Reveal>
+        <Reveal className="cr-stats-wrap" delay={140}>
           <div className="cr-stats">
             {STATS.map((s) => (
               <div key={s.label}><b><Counter to={s.to} decimals={s.decimals} suffix={s.suffix} /></b><span>{s.label}</span></div>
@@ -1397,20 +1922,105 @@ function Testimonials() {
   );
 }
 
+// ===== TIKTOK =====
+function Reel({ index, reel }: { index: number; reel: (typeof TIKTOKS)[number] }) {
+  const [started, setStarted] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const play = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const attempt = video.play();
+    if (attempt) attempt.then(() => setStarted(true)).catch(() => setStarted(false));
+    else setStarted(true);
+  };
+  return (
+    <div className="cr-reel-frame">
+      <video
+        ref={videoRef}
+        className="cr-reel-video"
+        controls
+        playsInline
+        preload="none"
+        poster={reel.poster}
+        aria-label={reel.caption}
+        onPlay={() => setStarted(true)}
+      >
+        <source src={reel.video} type="video/mp4" />
+        Your browser does not support embedded video.
+      </video>
+      {!started && (
+        <button type="button" className="cr-reel-play" aria-label={`Play reel ${index + 1}: ${reel.caption}`} onClick={play}>
+          <span><Icon name="play" size={18} /></span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function TikToks() {
+  const railRef = useRef<HTMLUListElement>(null);
+  const nudge = (dir: 1 | -1) => {
+    const el = railRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>(".cr-reel");
+    const step = card ? card.offsetWidth + 6 : el.clientWidth * 0.8;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
+  return (
+    <section id="tiktok" className="cr-sec cr-band--cream cr-tiktok" aria-labelledby="cr-tiktok-h">
+      <div className="cr-wrap">
+        <Reveal>
+          <SectionHeader layout="split" num="08" eyebrow="On TikTok" title={<span id="cr-tiktok-h">The fleet, <mark className="cr-mark">in motion</mark></span>} intro="Pickups, handovers, and road trips, filmed by the Central Auto team. Tap a clip to play it right here." />
+        </Reveal>
+        <Reveal delay={80}>
+          <div className="cr-tiktok-deck">
+            <div className="cr-tiktok-bar">
+              <a className="cr-tiktok-follow" href={TIKTOK_PROFILE} target="_blank" rel="noopener noreferrer">
+                <Icon name="tiktok" size={20} />
+                <span><b>Follow on TikTok</b><small>@centralautocarrental</small></span>
+              </a>
+              <div className="cr-arrows">
+                <button type="button" className="cr-arrow cr-arrow--prev" aria-label="Previous TikTok videos" onClick={() => nudge(-1)}><Icon name="arrow" size={22} /></button>
+                <button type="button" className="cr-arrow" aria-label="Next TikTok videos" onClick={() => nudge(1)}><Icon name="arrow" size={22} /></button>
+              </div>
+            </div>
+            <ul className="cr-tiktok-rail" ref={railRef} tabIndex={0} aria-label="TikTok videos from Central Auto, scroll horizontally">
+              {TIKTOKS.map((t, i) => (
+                <li
+                  key={t.id}
+                  className="cr-reel"
+                  style={{ "--cr-dy": `${REEL_DROP[i % REEL_DROP.length]}px` } as CSSProperties}
+                >
+                  <Reel index={i} reel={t} />
+                </li>
+              ))}
+            </ul>
+            <div className="cr-tiktok-mobile-nav">
+              <button type="button" className="cr-arrow cr-arrow--prev" aria-label="Previous TikTok videos" onClick={() => nudge(-1)}><Icon name="arrow" size={22} /></button>
+              <button type="button" className="cr-arrow" aria-label="Next TikTok videos" onClick={() => nudge(1)}><Icon name="arrow" size={22} /></button>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 // ===== PAST CUSTOMERS =====
 function PastCustomers() {
+  const [showAll, setShowAll] = useState(false);
   return (
     <section id="past" className="cr-sec cr-band--dark" aria-labelledby="cr-past-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="split" num="08" eyebrow="Past customers" title={<span id="cr-past-h">Cars we have <mark className="cr-mark">handed over</mark></span>} intro="Real handovers with our customers, and the car they took on the road." />
+          <SectionHeader layout="split" num="09" eyebrow="Past customers" title={<span id="cr-past-h">Cars we have <mark className="cr-mark">handed over</mark></span>} intro="Real handovers with our customers, and the car they took on the road." />
         </Reveal>
         <Reveal delay={80}>
-          <ul className="cr-past-grid">
+          <ul className={`cr-past-grid${showAll ? " is-expanded" : ""}`}>
             {PAST_CUSTOMERS.map((c, i) => (
               <li key={i}>
                 <figure className="cr-past-card">
-                  <PastPhoto img={c.photo} car={c.car} />
+                  <PastPhoto img={c.photo} />
                   <figcaption>
                     <b>{c.car}</b>
                     <span>Past customer</span>
@@ -1419,6 +2029,9 @@ function PastCustomers() {
               </li>
             ))}
           </ul>
+          <button type="button" className="cr-btn cr-btn--light cr-past-more" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? "Show less" : "View more"} <Icon name="arrow" size={18} />
+          </button>
         </Reveal>
       </div>
     </section>
@@ -1432,7 +2045,7 @@ function Faqs() {
     <section id="faq" className="cr-sec cr-band--cream" aria-labelledby="cr-faq-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="09" eyebrow="Questions" title={<span id="cr-faq-h">Before, during, and <mark className="cr-mark">after</mark> your rental</span>} />
+          <SectionHeader layout="left" num="10" eyebrow="Questions" title={<span id="cr-faq-h">Before, during, and <mark className="cr-mark">after</mark> your rental</span>} />
         </Reveal>
         {FAQ_GROUPS.map((g, gi) => (
           <div key={g.topic} className="cr-faq-group">
@@ -1482,7 +2095,7 @@ function LeafletMap() {
       const L = w.L;
       const el = ref.current;
       if (cancelled || !L || !el || map) return;
-      map = L.map(el, { scrollWheelZoom: false }).setView([MAP_CONFIG.lat, MAP_CONFIG.lng], MAP_CONFIG.zoom);
+      map = L.map(el, { scrollWheelZoom: true }).setView([MAP_CONFIG.lat, MAP_CONFIG.lng], MAP_CONFIG.zoom);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
       const pin = '<svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 43C18 43 33 28 33 17A15 15 0 0 0 3 17C3 28 18 43 18 43Z" fill="#A3161B"/><circle cx="18" cy="17" r="6" fill="#FFFFFF"/></svg>';
       const icon = L.divIcon({ className: "cr-pin", html: pin, iconSize: [36, 44], iconAnchor: [18, 44], popupAnchor: [0, -40] });
@@ -1527,21 +2140,32 @@ function Contact() {
     <section id="contact" className="cr-sec cr-band--white" aria-labelledby="cr-contact-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="10" eyebrow="Contact and pickup" title={<span id="cr-contact-h">Send an inquiry, <mark className="cr-mark">we will reply</mark></span>} intro="Tell us the car, the dates, and whether you want a driver. The office confirms rates and availability directly with you." />
+          <SectionHeader layout="left" num="11" eyebrow="Contact and pickup" title={<span id="cr-contact-h">Send an inquiry, <mark className="cr-mark">we will reply</mark></span>} intro="Tell us the car, the dates, and whether you want a driver. The office confirms rates and availability directly with you." />
         </Reveal>
         <Reveal className="cr-cpanel">
           <div className="cr-cinfo">
-            <Photo img={SITE_IMAGES.contact} alt="Central Auto pickup office and lot on Alabang-Zapote Road, Las Piñas" ratio="16/9" />
+            <a className="cr-fbcard" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Central Auto is active on Facebook — message us for a fast reply">
+              <span className="cr-fbcard-head">
+                <span className="cr-fbcard-ico"><Icon name="facebook" size={28} /></span>
+                <b>Active on Facebook</b>
+              </span>
+              <span className="cr-fbcard-badge"><i aria-hidden="true" />Active now · Facebook page</span>
+              <span className="cr-fbcard-sub">Our page is active daily and it is the fastest way to reach us. Message us for quick answers on availability, rates, and bookings.</span>
+              <span className="cr-fbcard-cta">Message us on Facebook <Icon name="arrow" size={18} /></span>
+            </a>
             <h3>Visit the pickup office</h3>
             <ul className="cr-clist">
               <li><Icon name="pin" size={20} /><span>{CONTACT.address}</span></li>
-              <li><Icon name="phone" size={20} /><a href="tel:+639175550142">{CONTACT.phone}</a></li>
-              <li><Icon name="mail" size={20} /><a href="mailto:hello@centralauto.ph">{CONTACT.email}</a></li>
+              <li><Icon name="whatsapp" size={20} /><a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.whatsapp}</a></li>
+              <li><Icon name="phone" size={20} /><a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a></li>
+              <li><Icon name="mail" size={20} /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
               <li><Icon name="clock" size={20} /><span>{CONTACT.hours}</span></li>
             </ul>
             <div className="cr-socials">
-              <a className="cr-social" href="#contact" aria-label="Central Auto on Facebook" onClick={(e) => e.preventDefault()}><Icon name="facebook" size={20} /></a>
-              <a className="cr-social" href="#contact" aria-label="Central Auto on Instagram" onClick={(e) => e.preventDefault()}><Icon name="instagram" size={20} /></a>
+              <a className="cr-social" href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on WhatsApp"><Icon name="whatsapp" size={20} /></a>
+              <a className="cr-social" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on Facebook"><Icon name="facebook" size={20} /></a>
+              <a className="cr-social" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on Instagram"><Icon name="instagram" size={20} /></a>
+              <a className="cr-social" href={SOCIAL.tiktok} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on TikTok"><Icon name="tiktok" size={20} /></a>
             </div>
           </div>
           <form className="cr-cform" noValidate aria-label="Rental inquiry form">
@@ -1585,15 +2209,17 @@ function Footer() {
         <div className="cr-foot-grid">
           <div className="cr-foot-left">
             <A id="home" className="cr-plate" label="Central Auto, back to top"><Logo /></A>
-            <p>Self-drive and with-driver car rentals in Las Piñas City. Clean cars, clear rates, and a real person on the phone.</p>
+            <p>Self-drive and with-driver car rentals in Malolos, Bulacan. Clean cars, clear rates, and a real person on the phone.</p>
             <ul className="cr-clist">
               <li><Icon name="pin" size={20} /><span>{CONTACT.address}</span></li>
-              <li><Icon name="phone" size={20} /><a href="tel:+639175550142">{CONTACT.phone}</a></li>
-              <li><Icon name="mail" size={20} /><a href="mailto:hello@centralauto.ph">{CONTACT.email}</a></li>
+              <li><Icon name="whatsapp" size={20} /><a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.whatsapp}</a></li>
+              <li><Icon name="phone" size={20} /><a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a></li>
+              <li><Icon name="mail" size={20} /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
             </ul>
             <div className="cr-socials">
-              <a className="cr-social" href="#contact" aria-label="Central Auto on Facebook" onClick={(e) => e.preventDefault()}><Icon name="facebook" size={20} /></a>
-              <a className="cr-social" href="#contact" aria-label="Central Auto on Instagram" onClick={(e) => e.preventDefault()}><Icon name="instagram" size={20} /></a>
+              <a className="cr-social" href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on WhatsApp"><Icon name="whatsapp" size={20} /></a>
+              <a className="cr-social" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on Facebook"><Icon name="facebook" size={20} /></a>
+              <a className="cr-social" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Central Auto on Instagram"><Icon name="instagram" size={20} /></a>
             </div>
           </div>
           <div className="cr-foot-links">
@@ -1609,6 +2235,7 @@ function Footer() {
               <A id="requirements">Requirements</A>
               <A id="why">Why choose us</A>
               <A id="testimonials">Reviews</A>
+              <A id="tiktok">TikTok clips</A>
               <A id="past">Past customers</A>
               <A id="faq">FAQ</A>
             </nav>
@@ -1708,6 +2335,7 @@ export default function Page() {
         <How />
         <About />
         <Testimonials />
+        <TikToks />
         <PastCustomers />
         <Faqs />
         <Contact />
