@@ -17,7 +17,7 @@ LAYOUT RECIPE
 - Hero: (c) white poster with the brand wordmark headline, photo card and price bar
 - Trust band: centered 4-up cluster on light grey, directly under the hero
 - Fleet: (a) horizontal snap-scroll strip with arrow buttons (light-grey/white band)
-- Rates: (c) spec-sheet table (stacked list on mobile) + inclusions / add-ons / policies blocks
+- Rates: (c) spec-sheet table (stacked list on mobile) + inclusions / exclusions blocks
 - Requirements: (d) dark full-bleed band with numerals and hairline dividers
 - Why choose us: (a) one big statement beside stacked supporting rows
 - How it works: (b) horizontal line on desktop that becomes vertical on mobile
@@ -369,8 +369,8 @@ const CSS = `
 .cr-arrow{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;background:var(--cr-ink);color:#fff;border-radius:var(--cr-r-sm);transition:background-color var(--cr-dur) var(--cr-ease)}
 .cr-arrow:hover{background:var(--cr-red);color:#fff}
 .cr-arrow--prev svg{transform:rotate(180deg)}
-.cr-strip{display:flex;gap:var(--cr-s4);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--cr-gut));padding:var(--cr-s1) var(--cr-gut) var(--cr-s4);scroll-padding-inline:var(--cr-gut);align-items:stretch;overscroll-behavior-x:contain}
-.cr-car{flex:0 0 80vw;max-width:380px;scroll-snap-align:start;display:flex}
+.cr-strip{display:flex;gap:var(--cr-s4);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--cr-gut));padding:var(--cr-s1) var(--cr-gut) var(--cr-s4);scroll-padding-inline:var(--cr-gut);align-items:flex-start;overscroll-behavior-x:contain}
+.cr-car{flex:0 0 80vw;max-width:380px;scroll-snap-align:start;display:flex;align-items:flex-start}
 @media (min-width:768px){.cr-car{flex-basis:380px}}
 .cr-card{width:100%;display:flex;flex-direction:column;background:var(--cr-white);color:var(--cr-on-light);border:1px solid var(--cr-line);border-radius:var(--cr-r-md);overflow:hidden;box-shadow:var(--cr-sh1);transition:transform var(--cr-dur) var(--cr-ease),box-shadow var(--cr-dur) var(--cr-ease)}
 .cr-card:hover{transform:translateY(-4px);box-shadow:var(--cr-sh2)}
@@ -384,8 +384,14 @@ const CSS = `
 .cr-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--cr-s3);margin-bottom:var(--cr-s2)}
 .cr-card h3{font:800 var(--cr-t20)/1.15 var(--cr-display);color:var(--cr-on-light);letter-spacing:-.01em}
 .cr-rate{text-align:right;flex:none}
-.cr-rate b{display:block;font:900 1.375rem/1 var(--cr-display);color:var(--cr-red);font-variant-numeric:tabular-nums}
-.cr-rate small{font-size:var(--cr-t12);color:var(--cr-muted-light)}
+.cr-rate b{display:block;font:900 1.125rem/1.15 var(--cr-display);color:var(--cr-red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-rate small{display:block;font-size:var(--cr-t12);color:var(--cr-muted-light)}
+@media (max-width:767px){
+  .cr-card-head{gap:var(--cr-s2)}
+  .cr-card h3{font-size:var(--cr-t16);line-height:1.2}
+  .cr-rate b{font-size:.9375rem}
+  .cr-rate small{font-size:.6875rem}
+}
 .cr-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cr-s2) var(--cr-s3);padding-block:var(--cr-s3);border-block:1px solid var(--cr-line)}
 .cr-specs li{display:flex;align-items:center;gap:8px;font-size:var(--cr-t14);color:var(--cr-on-light);min-width:0}
 .cr-specs svg{color:var(--cr-red);flex:none}
@@ -417,6 +423,42 @@ const CSS = `
 .cr-detail-col{display:grid;gap:var(--cr-s4);align-content:start}
 .cr-detail-title{font:900 clamp(1.75rem,4vw,2.5rem)/1.05 var(--cr-display);color:var(--cr-on-light);letter-spacing:-.02em}
 .cr-detail-sub{font:700 var(--cr-t14)/1.3 var(--cr-body);color:var(--cr-muted-light)}
+.cr-fee-note{margin-top:var(--cr-s3);font-size:var(--cr-t14);line-height:1.6;color:var(--cr-muted-light);max-width:70ch}
+.cr-fee-note b{color:var(--cr-on-light)}
+.cr-calc{margin-top:var(--cr-s4);border-top:3px solid var(--cr-ink);padding-top:var(--cr-s3);display:grid;gap:var(--cr-s3)}
+.cr-calc h4{font:800 var(--cr-t16)/1.2 var(--cr-display);color:var(--cr-on-light)}
+.cr-calc-sub{font-size:var(--cr-t12);line-height:1.4;color:var(--cr-muted-light)}
+.cr-calc-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--cr-s3);align-items:start}
+.cr-calc-days{display:grid;gap:6px;justify-items:start}
+.cr-calc-days label{font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.08em;text-transform:uppercase;color:var(--cr-muted-light)}
+.cr-daystep{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;width:max-content}
+.cr-daystep button{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;background:var(--cr-ink);color:#fff;transition:background-color var(--cr-dur) var(--cr-ease)}
+.cr-daystep button:hover:not(:disabled){background:var(--cr-red)}
+.cr-daystep button:disabled{background:var(--cr-stage);color:var(--cr-muted-light);cursor:not-allowed}
+.cr-daystep input{flex:0 0 auto;width:68px;height:44px;padding:0;text-align:center;background:var(--cr-white);color:var(--cr-on-light);border:0;font:800 var(--cr-t16)/1 var(--cr-display);font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.cr-daystep input::-webkit-outer-spin-button,.cr-daystep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cr-daystep input:focus-visible{outline:2px solid var(--cr-red);outline-offset:-6px}
+.cr-calc-rows{display:grid}
+.cr-calc-rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--cr-s2);padding:9px 0;border-bottom:1px solid var(--cr-line)}
+.cr-calc-rows>div:first-child{padding-top:0}
+.cr-calc-rows>div:last-child{border-bottom:0;padding-bottom:0}
+.cr-calc-rows dt{font-size:var(--cr-t14);color:var(--cr-muted-light);min-width:0}
+.cr-calc-rows dt small{display:block;font:700 var(--cr-t12)/1.3 var(--cr-body);letter-spacing:.04em;text-transform:uppercase;color:var(--cr-muted-light)}
+.cr-calc-rows dt small.is-promo{color:var(--cr-red)}
+.cr-calc-rows dd{font:800 var(--cr-t16)/1.1 var(--cr-display);color:var(--cr-on-light);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.cr-calc-rows .is-total dt{color:var(--cr-on-light);font-weight:700}
+.cr-calc-rows .is-total dd{font-size:var(--cr-t20)}
+.cr-calc-rows .is-save dd,.cr-calc-rows .is-fee dd{color:var(--cr-on-light)}
+@media (max-width:479px){
+  .cr-calc-grid{gap:var(--cr-s2)}
+  .cr-daystep button{width:38px;height:40px}
+  .cr-daystep input{width:56px;height:40px}
+  .cr-calc-rows dt{font-size:var(--cr-t12)}
+  .cr-calc-rows dd{font-size:var(--cr-t14)}
+  .cr-calc-rows .is-total dd{font-size:var(--cr-t16)}
+}
+.cr-promo-hint{margin-top:var(--cr-s2);font-size:var(--cr-t14);line-height:1.6;color:var(--cr-muted-light);max-width:70ch}
+.cr-promo-hint b{color:var(--cr-red)}
 .cr-detail-desc{color:var(--cr-muted-light);max-width:62ch;line-height:1.6}
 .cr-detail-sec{display:grid;gap:var(--cr-s2);align-content:start}
 .cr-detail-sec h3{font:900 var(--cr-t18,1.125rem)/1.15 var(--cr-display);color:var(--cr-on-light);letter-spacing:-.01em}
@@ -429,7 +471,7 @@ const CSS = `
 .cr-detail-perks li{display:flex;gap:8px;align-items:flex-start;font-size:var(--cr-t14);color:var(--cr-on-light)}
 .cr-detail-perks svg{color:var(--cr-red);flex:none;margin-top:3px}
 .cr-price-table{display:grid}
-.cr-price-head,.cr-price-row{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr}
+.cr-price-head,.cr-price-row{display:grid;grid-template-columns:minmax(0,1fr) 1fr}
 .cr-price-head{font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.08em;text-transform:uppercase;color:var(--cr-muted-light);border-bottom:1px solid var(--cr-line)}
 .cr-price-head span{padding:6px 0}
 .cr-price-head span:not(:first-child){text-align:right}
@@ -438,11 +480,8 @@ const CSS = `
 .cr-price-row span{padding:8px 0;font-size:var(--cr-t14);color:var(--cr-on-light)}
 .cr-price-row span:not(:first-child){text-align:right;font:800 var(--cr-t14)/1.2 var(--cr-display);font-variant-numeric:tabular-nums}
 .cr-price-row span:first-child{color:var(--cr-on-light);font-weight:700}
-.cr-term-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cr-s2)}
-.cr-term-cell{display:grid;gap:4px;background:var(--cr-cream);padding:10px;text-align:center;border:1px solid var(--cr-line)}
-.cr-term-days{font:700 var(--cr-t12)/1.2 var(--cr-body);color:var(--cr-muted-light)}
-.cr-term-cell b{font:900 var(--cr-t16)/1 var(--cr-display);color:var(--cr-red);font-variant-numeric:tabular-nums}
-@media (min-width:600px){.cr-term-table{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cr-price-row.is-promo span{color:var(--cr-red)}
+.cr-price-note{margin-left:6px;font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.02em;color:var(--cr-red)}
 .cr-detail-cta{display:grid;gap:var(--cr-s2);margin-top:var(--cr-s2)}
 .cr-detail-cta--mobile{display:none}
 @media (max-width:899px){.cr-detail-cta--desktop{display:none}.cr-detail-cta--mobile{display:grid}}
@@ -471,42 +510,107 @@ const CSS = `
 }
 
 /* rates */
-.cr-rt{width:100%;border-collapse:collapse;display:none;color:var(--cr-on-light)}
-.cr-rt th,.cr-rt td{text-align:left;padding:var(--cr-s4) var(--cr-s3);vertical-align:top;border-bottom:1px solid var(--cr-line)}
+.cr-rt-grid{display:none;gap:var(--cr-s5)}
+.cr-rt{width:100%;border-collapse:collapse;color:var(--cr-on-light)}
+.cr-rt th,.cr-rt td{text-align:left;padding:var(--cr-s3) 6px;vertical-align:middle;border-bottom:1px solid var(--cr-line)}
 .cr-rt thead th{font:700 var(--cr-t12)/1 var(--cr-body);letter-spacing:.14em;text-transform:uppercase;color:var(--cr-muted-light);border-bottom:3px solid var(--cr-ink);padding-block:var(--cr-s3)}
-.cr-rt tbody th{font:800 var(--cr-t20)/1.15 var(--cr-display);color:var(--cr-on-light);width:30%}
-.cr-rt tbody th span{display:block;margin-top:6px;font:400 var(--cr-t14)/1.4 var(--cr-body);color:var(--cr-muted-light)}
-.cr-rt .cr-big{font:900 1.75rem/1 var(--cr-display);color:var(--cr-on-light);font-variant-numeric:tabular-nums}
-.cr-tag{display:inline-block;margin-top:8px;background:var(--cr-ink);color:#fff;font:700 var(--cr-t12)/1 var(--cr-body);padding:5px 8px;letter-spacing:.04em}
+.cr-rt thead th:not(:first-child),.cr-rt td{text-align:right}
+.cr-rt tbody th{font-weight:700;color:var(--cr-on-light);width:34%}
+.cr-rt-car{display:flex;align-items:center;gap:8px;margin-top:0}
+.cr-rt-car img,.cr-rt-car .cr-ph{width:56px;height:38px;min-height:0;flex:none;object-fit:cover;border:1px solid var(--cr-line)}
+.cr-rt-car .cr-ph{padding:0;gap:0}
+.cr-rt-car .cr-ph span,.cr-rt-name .cr-ph span{display:none}
+.cr-rt-name{display:grid;gap:3px;min-width:0}
+.cr-rt-name b{font:800 var(--cr-t14)/1.2 var(--cr-display);color:var(--cr-on-light)}
+.cr-rt .cr-big{font:900 var(--cr-t14)/1.1 var(--cr-display);color:var(--cr-on-light);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-rt thead th.cr-rt-promo{color:var(--cr-red)}
+.cr-promo-headlink{color:inherit}
+.cr-promo-headlink:hover{text-decoration:underline;text-underline-offset:4px}
+.cr-rt td.cr-rt-promo .cr-big{color:var(--cr-red)}
+.cr-promo-cell{position:relative;display:inline-flex;justify-content:flex-end;width:100%;color:var(--cr-red)}
+.cr-promo-cell::after{content:"Minimum of 25 days";position:absolute;bottom:calc(100% + 8px);right:0;z-index:var(--cr-z-raised);padding:6px 10px;background:var(--cr-ink);color:#fff;font:700 var(--cr-t12)/1.2 var(--cr-body);letter-spacing:.02em;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--cr-dur) var(--cr-ease),visibility var(--cr-dur) var(--cr-ease)}
+.cr-promo-cell:hover::after,.cr-promo-cell:focus-visible::after{opacity:1;visibility:visible}
 .cr-rstack{display:grid;gap:var(--cr-s4)}
 .cr-rstack>div{border-top:3px solid var(--cr-ink);padding-top:var(--cr-s3);display:grid;gap:var(--cr-s2)}
+.cr-rstack-head{display:flex;align-items:center;gap:12px}
+.cr-rstack-head img,.cr-rstack-head .cr-ph{width:68px;height:44px;min-height:0;flex:none;object-fit:cover;border:1px solid var(--cr-line)}
+.cr-rstack-head .cr-ph{padding:0;gap:0}
+.cr-rstack-head .cr-ph span{display:none}
 .cr-rstack h3{font:800 var(--cr-t20)/1.15 var(--cr-display);color:var(--cr-on-light)}
 .cr-rstack p{font-size:var(--cr-t14);color:var(--cr-muted-light)}
 .cr-rstack dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--cr-s3);padding:10px 0;border-bottom:1px solid var(--cr-line)}
 .cr-rstack dt{font-size:var(--cr-t14);color:var(--cr-muted-light)}
 .cr-rstack dd{font:800 var(--cr-t20)/1 var(--cr-display);color:var(--cr-on-light);font-variant-numeric:tabular-nums;text-align:right}
 .cr-rstack dd small{display:block;font:700 var(--cr-t12)/1.4 var(--cr-body);color:var(--cr-red)}
+.cr-rstack dt small{margin-left:6px;font:700 var(--cr-t12)/1 var(--cr-body);color:var(--cr-muted-light)}
+.cr-rstack dl>div.is-promo{position:relative}
+.cr-promo-rowlink{position:absolute;inset:0;z-index:var(--cr-z-base)}
+.cr-rstack dl>div.is-promo dt,.cr-rstack dl>div.is-promo dd{color:var(--cr-red)}
+.cr-rstack dl>div.is-promo dt small{color:var(--cr-red)}
 .cr-rates-grid{display:grid;gap:var(--cr-s6);margin-top:var(--cr-s7)}
 .cr-panel{display:grid;gap:var(--cr-s2);align-content:start;border-top:3px solid var(--cr-ink);padding-top:var(--cr-s3)}
 .cr-panel h3{font:800 var(--cr-t20)/1.2 var(--cr-display);color:var(--cr-on-light);margin-bottom:var(--cr-s2)}
-.cr-rows li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--cr-line);color:var(--cr-on-light)}
-.cr-rows li svg{color:var(--cr-red);flex:none;margin-top:2px}
-.cr-rows b{display:block;font-weight:700;color:var(--cr-on-light)}
-.cr-rows span{font-size:var(--cr-t14);color:var(--cr-muted-light)}
-.cr-rows--price li{justify-content:space-between;align-items:baseline}
-.cr-rows--price li>strong{font:800 var(--cr-t16)/1.2 var(--cr-display);color:var(--cr-on-light);white-space:nowrap;font-variant-numeric:tabular-nums}
-.cr-policy{display:grid;gap:var(--cr-s4);border-top:3px solid var(--cr-ink);padding-top:var(--cr-s4)}
-.cr-policy>div{display:grid;gap:var(--cr-s2);align-content:start;padding-bottom:var(--cr-s4);border-bottom:1px solid var(--cr-line)}
-.cr-policy>div:last-child{border-bottom:0;padding-bottom:0}
-.cr-policy svg{color:var(--cr-red)}
-.cr-policy h4{font:800 var(--cr-t20)/1.2 var(--cr-display);color:var(--cr-on-light)}
-.cr-policy p{font-size:var(--cr-t14);color:var(--cr-muted-light)}
-@media (min-width:768px){.cr-rt{display:table}.cr-rstack{display:none}.cr-policy{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.cr-policy>div{padding:0 var(--cr-s4);border-bottom:0;border-left:1px solid var(--cr-line)}.cr-policy>div:first-child{padding-left:0;border-left:0}}
+.cr-inc-grid{display:grid;gap:var(--cr-s5)}
+.cr-inc-main,.cr-inc-side{display:grid;gap:var(--cr-s3);align-content:start}
+.cr-incl h4{display:flex;gap:6px;align-items:baseline;font:800 var(--cr-t16)/1.25 var(--cr-display);color:var(--cr-on-light);letter-spacing:-.01em}
+.cr-incl h4 span{color:var(--cr-red)}
+.cr-incl p{font-size:var(--cr-t14);line-height:1.6;color:var(--cr-muted-light)}
+.cr-inc-opt{display:grid;gap:6px;padding:var(--cr-s2) 0 var(--cr-s2) var(--cr-s3);border-left:3px solid var(--cr-red)}
+.cr-inc-minor{display:grid;gap:6px}
+.cr-inc-item{display:grid;gap:var(--cr-s2);padding-top:var(--cr-s4);border-top:1px dashed var(--cr-line)}
+.cr-inc-opt h5,.cr-inc-minor h5{font:800 var(--cr-t14)/1.3 var(--cr-display);color:var(--cr-on-light)}
+.cr-incl .cr-inc-note{font-size:var(--cr-t12)}
+.cr-incl ul{display:grid;gap:4px;padding-left:1.15em;list-style:disc}
+.cr-incl ul li{font-size:var(--cr-t14);line-height:1.5;color:var(--cr-muted-light)}
+@media (min-width:900px){
+  .cr-inc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cr-s6);align-items:start}
+  .cr-inc-side{padding-left:var(--cr-s6);border-left:1px solid var(--cr-line)}
+}
+.cr-excl{display:grid;gap:var(--cr-s3)}
+.cr-excl li{position:relative;padding-left:1.2em;font-size:var(--cr-t14);line-height:1.6;color:var(--cr-muted-light)}
+.cr-excl li::before{content:"–";position:absolute;left:0;top:0;color:var(--cr-red);font-weight:800}
+.cr-excl b{color:var(--cr-on-light)}
+@media (min-width:768px){.cr-rt-grid{display:grid}.cr-rstack{display:none}}
 @media (min-width:1024px){
-  .cr-rates-grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--cr-s6)}
-  .cr-rates-grid .cr-panel--inc{grid-column:1/6}
-  .cr-rates-grid .cr-panel--add{grid-column:6/13}
-  .cr-rates-grid .cr-policy{grid-column:1/-1}
+  .cr-rt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* promo (dark band) */
+.cr-promo{position:relative;overflow:hidden}
+.cr-promo::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 440px at 6% 0%,rgba(163,22,27,.42),transparent 68%);pointer-events:none}
+.cr-promo::after{content:"";position:absolute;top:-70px;right:-60px;width:300px;height:300px;border:38px solid rgba(242,87,91,.14);transform:rotate(18deg);pointer-events:none}
+.cr-promo .cr-wrap{position:relative;z-index:var(--cr-z-base)}
+.cr-promo-grid{display:grid;gap:var(--cr-s6)}
+.cr-promo-copy{display:grid;gap:var(--cr-s3);align-content:start;justify-items:start}
+.cr-promo-badge{display:inline-flex;align-items:center;gap:8px;background:var(--cr-red);color:#fff;padding:10px 16px;font:900 var(--cr-t12)/1 var(--cr-body);letter-spacing:.16em;text-transform:uppercase;--cr-cut:10px;clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut))}
+.cr-promo-badge svg{color:#fff}
+.cr-promo-copy .cr-h2{max-width:20ch}
+.cr-promo-perks{display:grid;gap:12px;margin-block:var(--cr-s1)}
+.cr-promo-perks li{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--cr-fg)}
+.cr-promo-perks svg{color:var(--cr-accent);flex:none}
+.cr-promo-prices{position:relative;background:var(--cr-cream);color:var(--cr-on-light);padding:var(--cr-s4);border-top:6px solid var(--cr-red);--cr-cut:22px;
+  clip-path:polygon(var(--cr-cut) 0,100% 0,100% calc(100% - var(--cr-cut)),calc(100% - var(--cr-cut)) 100%,0 100%,0 var(--cr-cut))}
+.cr-promo-prices-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--cr-s3);padding-bottom:var(--cr-s3);border-bottom:3px solid var(--cr-ink)}
+.cr-promo-prices-head b{display:block;font:900 var(--cr-t20)/1.1 var(--cr-display);letter-spacing:-.01em;color:var(--cr-on-light)}
+.cr-promo-kicker{display:block;margin-top:2px;font:700 var(--cr-t12)/1.4 var(--cr-body);letter-spacing:.14em;text-transform:uppercase;color:var(--cr-muted-light)}
+.cr-promo-tag{flex:none;background:var(--cr-red);color:#fff;padding:8px 12px;font:900 var(--cr-t12)/1 var(--cr-display);letter-spacing:.12em;text-transform:uppercase;transform:rotate(-3deg)}
+.cr-promo-prices ul{display:grid}
+.cr-promo-prices li{display:flex;align-items:center;justify-content:space-between;gap:var(--cr-s3);padding:var(--cr-s3) 0;border-bottom:1px solid var(--cr-line)}
+.cr-promo-prices li:last-child{border-bottom:0}
+.cr-promo-car{display:grid;gap:2px;min-width:0}
+.cr-promo-car b{font:800 var(--cr-t16)/1.2 var(--cr-display);color:var(--cr-on-light);overflow-wrap:anywhere}
+.cr-promo-car span{font-size:var(--cr-t12);color:var(--cr-muted-light)}
+.cr-promo-price{display:grid;justify-items:end;gap:3px;flex:none;text-align:right}
+.cr-promo-was{display:flex;align-items:center;gap:6px;font-size:var(--cr-t12);line-height:1.1;color:var(--cr-muted-light)}
+.cr-promo-was s{text-decoration-color:var(--cr-red);text-decoration-thickness:1.5px}
+.cr-promo-off{background:rgba(163,22,27,.1);color:var(--cr-red);padding:2px 6px;font:800 var(--cr-t12)/1.2 var(--cr-body)}
+.cr-promo-now{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.cr-promo-now b{font:900 clamp(1.25rem,2.4vw,1.75rem)/1 var(--cr-display);color:var(--cr-red);font-variant-numeric:tabular-nums}
+.cr-promo-now small{font:700 var(--cr-t12)/1 var(--cr-body);color:var(--cr-muted-light)}
+.cr-promo-fine{margin-top:var(--cr-s3);font-size:var(--cr-t12);line-height:1.5;color:var(--cr-muted-light)}
+@media (min-width:900px){
+  .cr-promo-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--cr-s7);align-items:center}
+  .cr-promo-prices{padding:var(--cr-s5) var(--cr-s5) var(--cr-s4)}
 }
 
 /* requirements (dark band) */
@@ -786,10 +890,7 @@ interface Car {
   perks: string[];
 
   pricing: {
-    withinBulacan: { "12hrs"?: number; "24hrs": number };
-    outsideBulacan: { "12hrs"?: number; "24hrs": number };
-    anywhereLuzon: { "24hrs": number };
-    longTerm: { days: number[]; rates: number[] };
+    longTerm: { days: string[]; rates: number[] };
   };
 }
 
@@ -816,12 +917,9 @@ const CARS: Car[] = [
       "Automatic transmission",
     ],
     pricing: {
-      withinBulacan: { "12hrs": 1095, "24hrs": 1495 },
-      outsideBulacan: { "12hrs": 1295, "24hrs": 1795 },
-      anywhereLuzon: { "24hrs": 2095 },
       longTerm: {
-        days: [3, 5, 7, 10, 15, 30],
-        rates: [1995, 1895, 1795, 1695, 1595, 1495],
+        days: ["7 days", "10 days", "15 days", "30 days", "Promo"],
+        rates: [1795, 1695, 1595, 1495, 1350],
       },
     },
   },
@@ -847,12 +945,9 @@ const CARS: Car[] = [
       "Modern and comfortable interior",
     ],
     pricing: {
-      withinBulacan: { "12hrs": 1195, "24hrs": 1895 },
-      outsideBulacan: { "12hrs": 1495, "24hrs": 2195 },
-      anywhereLuzon: { "24hrs": 2495 },
       longTerm: {
-        days: [3, 5, 7, 10, 15, 30],
-        rates: [2395, 2295, 2195, 2095, 1995, 1895],
+        days: ["7 days", "10 days", "15 days", "30 days", "Promo"],
+        rates: [2195, 2095, 1995, 1895, 1650],
       },
     },
   },
@@ -878,64 +973,88 @@ const CARS: Car[] = [
       "Fuel-efficient gasoline engine",
     ],
     pricing: {
-      withinBulacan: { "12hrs": 1195, "24hrs": 1695 },
-      outsideBulacan: { "12hrs": 1395, "24hrs": 1995 },
-      anywhereLuzon: { "24hrs": 2295 },
       longTerm: {
-        days: [3, 5, 7, 10, 15, 30],
-        rates: [2195, 2095, 1995, 1895, 1795, 1695],
+        days: ["7 days", "10 days", "15 days", "30 days", "Promo"],
+        rates: [1995, 1895, 1795, 1695, 1550],
       },
     },
   },
-  { id: "car-4", name: "Mitsubishi Mirage G4", brand: "Mitsubishi", year: 2026, category: "Sedan", group: "Economy", seats: 5, transmission: "Automatic", fuel: "Gasoline", engine: "1.2L", mileage: "Unlimited mileage within declared destinations", rate: 1195, desc: "A compact and fuel-efficient sedan, ideal for everyday errands, city driving, and comfortable budget-friendly trips.", bestFor: "Couples, small families, and city driving", perks: ["5-seater capacity", "Unlimited mileage within declared destinations", "Fuel-efficient 1.2L engine", "Compact and comfortable sedan"], pricing: { withinBulacan: { "12hrs": 1195, "24hrs": 1695 }, outsideBulacan: { "12hrs": 1395, "24hrs": 1995 }, anywhereLuzon: { "24hrs": 2295 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2195, 2095, 1995, 1895, 1795, 1695] } } },
-  { id: "car-5", name: "Mitsubishi Destinator GLX", brand: "Mitsubishi", year: 2026, category: "SUV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L Turbocharged", mileage: "Unlimited mileage within declared destinations", rate: 2495, desc: "A spacious 7-seater SUV with a turbocharged engine, designed for comfortable family adventures and long-distance road trips.", bestFor: "Families, group travel, and provincial road trips", perks: ["7-seater capacity", "1.5L turbocharged gasoline engine", "Unlimited mileage within declared destinations", "Spacious SUV interior"], pricing: { withinBulacan: { "12hrs": 2495, "24hrs": 3195 }, outsideBulacan: { "12hrs": 2695, "24hrs": 3395 }, anywhereLuzon: { "24hrs": 3495 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [3195, 3095, 2995, 2895, 2695, 2495] } } },
-  { id: "car-6", name: "Toyota Innova XE", brand: "Toyota", year: 2026, category: "MPV", group: "Family", seats: 8, transmission: "Automatic", fuel: "Diesel", engine: "2.8L", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A spacious and dependable family MPV with seating for eight passengers, perfect for family vacations and group transportation.", bestFor: "Large families, group trips, and airport transfers", perks: ["8-seater capacity", "2.8L diesel engine", "Unlimited mileage within declared destinations", "Spacious passenger cabin"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
-  { id: "car-7", name: "Toyota Innova XE Red", brand: "Toyota", year: 2024, category: "MPV", group: "Family", seats: 8, transmission: "Automatic", fuel: "Diesel", engine: "2.8L", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A versatile 8-seater family MPV with a distinctive red exterior, offering generous passenger space for comfortable group journeys.", bestFor: "Large families and group transportation", perks: ["8-seater capacity", "2.8L diesel engine", "Unlimited mileage within declared destinations", "Distinctive red exterior"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
-  { id: "car-8", name: "Mitsubishi Xpander GLS", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A practical and spacious 7-seater MPV with a comfortable interior, perfect for family outings and weekend adventures.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "Spacious and versatile interior"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
-  { id: "car-9", name: "Mitsubishi Xpander GLS Gray", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A stylish gray 7-seater MPV offering generous cabin space and comfortable driving for family trips and group travel.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "Gray exterior finish"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
-  { id: "car-10", name: "Mitsubishi Xpander GLS White", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A clean and modern white 7-seater MPV, providing a comfortable and spacious ride for families and group adventures.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "White exterior finish"], pricing: { withinBulacan: { "12hrs": 2095, "24hrs": 2795 }, outsideBulacan: { "12hrs": 2295, "24hrs": 2995 }, anywhereLuzon: { "24hrs": 3195 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2395, 2195] } } },
-  { id: "car-11", name: "Nissan Navara", brand: "Nissan", year: 2020, category: "Pickup", group: "Group & Cargo", seats: 5, transmission: "Automatic", fuel: "Diesel", engine: "2.5L", mileage: "Unlimited mileage within declared destinations", rate: 1795, desc: "A capable double-cab pickup built for versatility, provincial travel, outdoor adventures, and transporting bulky cargo.", bestFor: "Outdoor trips, provincial travel, and cargo", perks: ["5-seater double cab", "2.5L diesel engine", "Unlimited mileage within declared destinations", "Open cargo bed"], pricing: { withinBulacan: { "12hrs": 1795, "24hrs": 2395 }, outsideBulacan: { "12hrs": 1995, "24hrs": 2595 }, anywhereLuzon: { "24hrs": 2995 }, longTerm: { days: [3, 5, 7, 10, 15, 30], rates: [2895, 2795, 2695, 2595, 2495, 2295] } } },
+  { id: "car-4", name: "Mitsubishi Mirage G4", brand: "Mitsubishi", year: 2026, category: "Sedan", group: "Economy", seats: 5, transmission: "Automatic", fuel: "Gasoline", engine: "1.2L", mileage: "Unlimited mileage within declared destinations", rate: 1195, desc: "A compact and fuel-efficient sedan, ideal for everyday errands, city driving, and comfortable budget-friendly trips.", bestFor: "Couples, small families, and city driving", perks: ["5-seater capacity", "Unlimited mileage within declared destinations", "Fuel-efficient 1.2L engine", "Compact and comfortable sedan"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [1995, 1895, 1795, 1695, 1550] } } },
+  { id: "car-5", name: "Mitsubishi Destinator GLX", brand: "Mitsubishi", year: 2026, category: "SUV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L Turbocharged", mileage: "Unlimited mileage within declared destinations", rate: 2495, desc: "A spacious 7-seater SUV with a turbocharged engine, designed for comfortable family adventures and long-distance road trips.", bestFor: "Families, group travel, and provincial road trips", perks: ["7-seater capacity", "1.5L turbocharged gasoline engine", "Unlimited mileage within declared destinations", "Spacious SUV interior"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [2995, 2895, 2695, 2495, 2150] } } },
+  { id: "car-6", name: "Toyota Innova XE", brand: "Toyota", year: 2026, category: "MPV", group: "Family", seats: 8, transmission: "Automatic", fuel: "Diesel", engine: "2.8L", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A spacious and dependable family MPV with seating for eight passengers, perfect for family vacations and group transportation.", bestFor: "Large families, group trips, and airport transfers", perks: ["8-seater capacity", "2.8L diesel engine", "Unlimited mileage within declared destinations", "Spacious passenger cabin"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [2695, 2595, 2395, 2195, 1950] } } },
+  { id: "car-7", name: "Toyota Innova XE Red", brand: "Toyota", year: 2024, category: "MPV", group: "Family", seats: 8, transmission: "Automatic", fuel: "Diesel", engine: "2.8L", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A versatile 8-seater family MPV with a distinctive red exterior, offering generous passenger space for comfortable group journeys.", bestFor: "Large families and group transportation", perks: ["8-seater capacity", "2.8L diesel engine", "Unlimited mileage within declared destinations", "Distinctive red exterior"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [2695, 2595, 2395, 2195, 1950] } } },
+  { id: "car-8", name: "Mitsubishi Xpander GLS", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A practical and spacious 7-seater MPV with a comfortable interior, perfect for family outings and weekend adventures.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "Spacious and versatile interior"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [2695, 2595, 2395, 2195, 1850] } } },
+  { id: "car-9", name: "Mitsubishi Xpander GLS Gray", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A stylish gray 7-seater MPV offering generous cabin space and comfortable driving for family trips and group travel.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "Gray exterior finish"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [2695, 2595, 2395, 2195, 1850] } } },
+  { id: "car-10", name: "Mitsubishi Xpander GLS White", brand: "Mitsubishi", year: 2026, category: "MPV", group: "Family", seats: 7, transmission: "Automatic", fuel: "Gasoline", engine: "1.5L MIVEC", mileage: "Unlimited mileage within declared destinations", rate: 2095, desc: "A clean and modern white 7-seater MPV, providing a comfortable and spacious ride for families and group adventures.", bestFor: "Families and group road trips", perks: ["7-seater capacity", "1.5L MIVEC gasoline engine", "Unlimited mileage within declared destinations", "White exterior finish"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [2695, 2595, 2395, 2195, 1850] } } },
+  { id: "car-11", name: "Nissan Navara", brand: "Nissan", year: 2020, category: "Pickup", group: "Group & Cargo", seats: 5, transmission: "Automatic", fuel: "Diesel", engine: "2.5L", mileage: "Unlimited mileage within declared destinations", rate: 1795, desc: "A capable double-cab pickup built for versatility, provincial travel, outdoor adventures, and transporting bulky cargo.", bestFor: "Outdoor trips, provincial travel, and cargo", perks: ["5-seater double cab", "2.5L diesel engine", "Unlimited mileage within declared destinations", "Open cargo bed"], pricing: { longTerm: { days: ["7 days", "10 days", "15 days", "30 days", "Promo"], rates: [2695, 2595, 2495, 2295, 2150] } } },
 ];
-const MIN_RATE = Math.min(...CARS.map((c) => c.pricing.withinBulacan["24hrs"]));
 const FILTERS: string[] = ["All", ...Array.from(new Set(CARS.map((c) => c.group)))];
 
-const php = (n: number): string => `PHP ${n.toLocaleString("en-US")}`;
 const peso = (n: number): string => `₱${n.toLocaleString("en-US")}`;
-
-interface RateRow { group: Group; examples: string; daily: number; weekly: number; monthly: number }
-const RATE_ROWS: RateRow[] = [
-  { group: "Economy", examples: "Compact Hatchback, City Sedan", daily: 1500, weekly: 9450, monthly: 36000 },
-  { group: "Family", examples: "Compact SUV, 7-Seater MPV", daily: 2500, weekly: 15750, monthly: 60000 },
-  { group: "Group & Cargo", examples: "Passenger Van, Double-Cab Pickup", daily: 3200, weekly: 20160, monthly: 76800 },
-];
+// Minimum rental is 7 days, so cards and headers show the 7-day per-day rate.
+const dailyRate = (car: Car): number => car.pricing.longTerm.rates[0];
+// Cards show the per-day range: 30-day rate (lowest) up to the 7-day rate (highest).
+const rateRange = (car: Car): string => {
+  const rates = car.pricing.longTerm.rates;
+  return `${peso(rates[rates.length - 1])} – ${peso(rates[0])}`;
+};
 
 interface Item { icon: IconName; title: string; text: string }
-const INCLUSIONS: Item[] = [
-  { icon: "shield", title: "Basic insurance", text: "Comprehensive cover with a stated own-damage participation." },
-  { icon: "wrench", title: "Roadside assistance", text: "Call the office anytime for tire, battery, or tow support." },
-  { icon: "car", title: "Mileage terms", text: "200 km per day included on self-drive rentals." },
-  { icon: "phone", title: "Phone holder and charger", text: "Mounted holder and USB charger in every car." },
-  { icon: "key", title: "Clean car at pickup", text: "Washed, vacuumed, and checked before you arrive." },
+interface InclusionOption { title: string; note?: string; bullets: string[] }
+interface Inclusion { num: number; title: string; intro: string; options?: InclusionOption[]; minor?: { title: string; text: string } }
+const INCLUSIONS: Inclusion[] = [
+  {
+    num: 1,
+    title: "Comprehensive Insurance",
+    intro: "All our rental units are covered by comprehensive insurance. However, we also offer two options for handling major damages:",
+    options: [
+      {
+        title: "Option 1 – Insurance Claim",
+        note: "Applicable to total loss, severe damage, or major accidents.",
+        bullets: [
+          "Parts and labor are covered by insurance.",
+          "The renter must provide a police report and a photocopy of the driver’s license.",
+          "The applicable insurance participation fee must be settled.",
+          "Any downtime or loss of income charges will be billed separately.",
+        ],
+      },
+      {
+        title: "Option 2 – Direct Shop Repair",
+        note: "Alternatively, renters may opt for direct shop repairs, even in cases involving total loss, severe damage, or major accidents.",
+        bullets: [
+          "Only the actual cost of parts and labor will be charged.",
+          "No additional downtime or loss of income charges will apply.",
+        ],
+      },
+    ],
+    minor: {
+      title: "Minor Damages",
+      text: "For minor scratches, dents, paint chips, and other minor damages, only the repainting cost per affected panel will be charged. No additional downtime or loss of income charges will apply.",
+    },
+  },
+  {
+    num: 2,
+    title: "Roadside Assistance",
+    intro: "Roadside assistance is included for added convenience and peace of mind throughout your rental period.",
+  },
+  {
+    num: 3,
+    title: "Unlimited Mileage Within Luzon",
+    intro: "Enjoy unlimited mileage anywhere within Luzon. Travel freely without mileage restrictions, except for destinations requiring sea or ferry crossings.",
+  },
 ];
-const ADDONS: { name: string; note: string; price: string }[] = [
-  { name: "Driver service", note: "8 hours a day, fuel and meals not included", price: "PHP 1,500 / day" },
-  { name: "Child seat", note: "Infant to booster, installed for you", price: "PHP 200 / day" },
-  { name: "Extra driver", note: "Must meet the same license rules", price: "PHP 300 / day" },
-  { name: "Delivery and pickup", note: "Within Bulacan and nearby Metro Manila", price: "from PHP 500" },
-  { name: "GPS or Wi-Fi device", note: "Pocket router or navigation unit", price: "PHP 250 / day" },
-  { name: "Toll RFID", note: "Loaded tag; toll charges billed at cost", price: "PHP 150 / rental" },
-];
-const POLICIES: Item[] = [
-  { icon: "fuel", title: "Fuel policy", text: "Full to full. You receive the car with a full tank and return it the same way. Missing fuel is billed at pump price plus a PHP 200 service fee." },
-  { icon: "car", title: "Mileage limit", text: "200 km per day, averaged over the rental period. Extra distance is PHP 10 per km. Provincial trips are fine; tell the office your route." },
-  { icon: "clock", title: "Late-return policy", text: "A 1-hour grace period, then PHP 300 per hour for up to 5 hours. Beyond that, an additional rental day is charged. Call us if you are running behind." },
+const EXCLUSIONS: { title: string; text: string }[] = [
+  { title: "Toll Fees and Fuel", text: "Toll fees and fuel expenses are not included in the rental rate and shall be shouldered by the renter." },
+  { title: "Fuel Policy", text: "The vehicle will be delivered with a full tank of fuel. Please ensure that the vehicle is returned with the same full tank level upon completion of the rental period." },
+  { title: "RFID Balance", text: "The vehicle’s RFID account will be preloaded with ₱2,000. Any amount utilized during the rental period will be settled by the renter upon return of the vehicle." },
+  { title: "Airport Transfers and Services", text: "We don’t offer airport transfers or airport services. We only offer self-drive car rentals." },
 ];
 
 interface Requirement { title: string; text: string; example: ImgEntry }
 const REQUIREMENTS: Requirement[] = [
   {
     title: "Driver's License",
-    text: "Bring your original, valid driver's license — professional or non-professional. It must be unexpired, undamaged, and presented in person at pickup. Photocopies, digital copies, and student permits are not accepted. Renters must be at least 21 years old and have at least two years of driving experience.",
+    text: "International and foreign driver's licenses are also accepted. They are valid for driving in the Philippines for up to 90 days from the date of arrival, provided the license is valid and appropriate for the vehicle being driven.",
     example: { label: "Example driver's license", url: "/centralAuto/redDriverLicence.jpg" },
   },
   {
@@ -947,11 +1066,6 @@ const REQUIREMENTS: Requirement[] = [
     title: "Latest Proof of Billing",
     text: "Bring one recent proof of billing — a utility bill, bank statement, or credit card statement issued within the last three months. The name and address on it must match your primary ID. This helps us confirm your residence and complete the rental verification.",
     example: { label: "Example proof of billing", url: "/centralAuto/redProofOfBilling.jpg" },
-  },
-  {
-    title: "LTMS ID & QR Code",
-    text: "Have your LTMS ID and QR code ready in the LTMS portal app or as a printed copy. Our staff scans the QR code to verify your license record and restrictions. Make sure you can log in to your LTMS account during pickup in case we need to confirm details.",
-    example: { label: "Example LTMS ID and QR code", url: "/centralAuto/redltmsidqr.jpg" },
   },
   {
     title: "Flight Ticket & Reservation Fee",
@@ -1033,7 +1147,7 @@ const FAQ_GROUPS: { topic: string; label: string; items: Faq[] }[] = [
   { topic: "During the rental", label: "During", items: [
     { q: "What if the car breaks down or I have an accident?", a: "Stay safe, then call the office number on your rental sheet. We arrange roadside help or a replacement where possible. Do not authorize repairs without calling us first." },
     { q: "Can I take the car on a ferry or out of the province?", a: "Provincial trips are allowed. Ferry crossings and island trips need approval from the office beforehand, so tell us your route when you send your inquiry." },
-    { q: "Is there a mileage limit?", a: "Self-drive rentals include 200 km per day, averaged across the rental period. Extra distance is PHP 10 per km." },
+    { q: "Is there a mileage limit?", a: "No. Self-drive rentals include unlimited mileage anywhere within Luzon. Destinations requiring sea or ferry crossings are excluded." },
   ] },
   { topic: "After the rental", label: "After", items: [
     { q: "What happens if I return the car late?", a: "There is a 1-hour grace period. After that it is PHP 300 per hour for up to 5 hours, then an extra rental day applies. Call us early if your plans change." },
@@ -1068,6 +1182,15 @@ const TRUST: { icon: IconName; title: string; sub: string }[] = [
   { icon: "certificate", title: "DTI-Registered", sub: "A legitimate, registered business" },
   { icon: "car", title: "Brand new units", sub: "Fresh cars, serviced and inspected" },
   { icon: "calendar", title: "Daily/Weekly/Long-Term Rent", sub: "From a single day to a full month" },
+];
+const PROMO_RATES: { name: string; seats: string; price: number; regular: number; note?: string }[] = [
+  { name: "Nissan Sylphy", seats: "5-seater", price: 1350, regular: 1795, note: "Manual" },
+  { name: "Mitsubishi Mirage", seats: "5-seater", price: 1550, regular: 1995 },
+  { name: "Honda City RS", seats: "5-seater", price: 1650, regular: 2195 },
+  { name: "Mitsubishi Xpander", seats: "7–8 seater", price: 1850, regular: 2695 },
+  { name: "Toyota Innova", seats: "8-seater", price: 1950, regular: 2695 },
+  { name: "Mitsubishi Destinator SUV", seats: "8-seater", price: 2150, regular: 2995 },
+  { name: "Nissan Navara Pick Up", seats: "5-seater", price: 2150, regular: 2695 },
 ];
 
 // ===== HOOKS =====
@@ -1125,6 +1248,7 @@ const ICONS = {
   play: <path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none" />,
   menu: <path d="M4 7h16M4 12h16M4 17h10" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
 };
 type IconName = keyof typeof ICONS;
 
@@ -1418,7 +1542,7 @@ function Hero() {
                 <p className="cr-live"><i aria-hidden="true" /> Available today</p>
                 <div className="cr-hero-bar">
                   <p className="cr-hero-price">
-                    <span>PHP <b>{car.pricing.withinBulacan["24hrs"].toLocaleString("en-US")}</b></span>
+                    <span>PHP <b>{dailyRate(car).toLocaleString("en-US")}</b></span>
                     <small>per day</small>
                   </p>
                   <div className="cr-hero-model">
@@ -1468,7 +1592,7 @@ function CarCard({ car, onOpen }: { car: Car; onOpen: () => void }) {
         <div className="cr-card-body">
           <div className="cr-card-head">
             <h3>{car.name}</h3>
-            <p className="cr-rate"><b>{php(car.pricing.withinBulacan["24hrs"])}</b><small>per day</small></p>
+            <p className="cr-rate"><b>{rateRange(car)}</b><small>per day</small></p>
           </div>
           <ul className="cr-specs" aria-label={`${car.name} specifications`}>
             <li><Icon name="seat" size={18} /> {car.seats} seats</li>
@@ -1485,6 +1609,56 @@ function CarCard({ car, onOpen }: { car: Car; onOpen: () => void }) {
         </div>
       </article>
     </li>
+  );
+}
+
+// Price estimate for a rental length: per-day rate, total, savings, 10% reservation fee.
+function PriceCalculator({ car }: { car: Car }) {
+  const MIN_DAYS = 7;
+  const rates = car.pricing.longTerm.rates;
+  const [value, setValue] = useState(String(MIN_DAYS));
+  const typed = Number(value);
+  const days = value !== "" && Number.isFinite(typed) ? Math.max(MIN_DAYS, Math.floor(typed)) : MIN_DAYS;
+  // Lower per-day rates kick in at 10, 15, and 25+ days and apply to the whole stay.
+  const isPromo = days >= 25;
+  const perDay = isPromo ? rates[4] : days >= 15 ? rates[2] : days >= 10 ? rates[1] : rates[0];
+  const tierLabel = isPromo ? "Promo rate · 25 days or more" : days >= 15 ? "15-day rate" : days >= 10 ? "10-day rate" : "7-day rate";
+  const total = perDay * days;
+  const save = (rates[0] - perDay) * days;
+  const fee = Math.round(total * 0.1);
+  const set = (n: number) => setValue(String(Math.max(MIN_DAYS, n)));
+  return (
+    <div className="cr-calc">
+      <div>
+        <h4>Estimate your bill</h4>
+        <p className="cr-calc-sub">Minimum rental is {MIN_DAYS} days.</p>
+      </div>
+      <div className="cr-calc-grid">
+        <div className="cr-calc-days">
+          <label htmlFor={`cr-calc-days-${car.id}`}>Rental days</label>
+          <div className="cr-daystep">
+            <button type="button" aria-label="Decrease rental days" disabled={days <= MIN_DAYS} onClick={() => set(days - 1)}><Icon name="minus" size={18} /></button>
+            <input
+              id={`cr-calc-days-${car.id}`}
+              type="number"
+              inputMode="numeric"
+              min={MIN_DAYS}
+              step={1}
+              value={value}
+              onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ""))}
+              onBlur={() => setValue(String(days))}
+            />
+            <button type="button" aria-label="Increase rental days" onClick={() => set(days + 1)}><Icon name="plus" size={18} /></button>
+          </div>
+        </div>
+        <dl className="cr-calc-rows">
+          <div className="is-total"><dt>{days} {days === 1 ? "day" : "days"} total</dt><dd>{peso(total)}</dd></div>
+          <div className="is-save"><dt>You save vs. 7-day rate</dt><dd>{peso(save)}</dd></div>
+          <div className="is-fee"><dt>Reservation fee (10%)</dt><dd>{peso(fee)}</dd></div>
+          <div><dt>Rent per day<small className={isPromo ? "is-promo" : undefined}>{tierLabel}</small></dt><dd>{peso(perDay)}</dd></div>
+        </dl>
+      </div>
+    </div>
   );
 }
 
@@ -1514,12 +1688,6 @@ function CarDetail({ cars, index, onClose, onPrev, onNext }: { cars: Car[]; inde
     };
   }, []);
   const p = car.pricing;
-  const surfaces = (o: { "12hrs"?: number; "24hrs": number }) => (
-    <>
-      {o["12hrs"] !== undefined && <span><small>12 hrs</small> {php(o["12hrs"])}</span>}
-      <span><small>24 hrs</small> {php(o["24hrs"])}</span>
-    </>
-  );
   return (
     <div ref={modalRef} className="cr-detail" role="dialog" aria-modal="true" aria-labelledby="cr-detail-h">
       <div className="cr-detail-bar">
@@ -1538,7 +1706,7 @@ function CarDetail({ cars, index, onClose, onPrev, onNext }: { cars: Car[]; inde
             </div>
             <div className="cr-detail-titleblock cr-detail-titleblock--mobile">
               <h1 className="cr-detail-title">{car.name}</h1>
-              <p className="cr-detail-sub">{car.brand} · {car.year} · {car.seats} seats · {car.transmission} · {car.fuel} <span className="cr-detail-price"><b>{peso(car.pricing.withinBulacan["24hrs"])}</b> / day</span></p>
+              <p className="cr-detail-sub">{car.brand} · {car.year} · {car.seats} seats · {car.transmission} · {car.fuel} <span className="cr-detail-price"><b>{peso(dailyRate(car))}</b> / day</span></p>
             </div>
             <p className="cr-detail-desc">{car.desc}</p>
             <div className="cr-detail-sec">
@@ -1560,7 +1728,7 @@ function CarDetail({ cars, index, onClose, onPrev, onNext }: { cars: Car[]; inde
           <div className="cr-detail-col">
             <div className="cr-detail-titleblock cr-detail-titleblock--desktop">
               <h1 className="cr-detail-title">{car.name}</h1>
-              <p className="cr-detail-sub">{car.brand} · {car.year} · {car.seats} seats · {car.transmission} · {car.fuel} <span className="cr-detail-price"><b>{peso(car.pricing.withinBulacan["24hrs"])}</b> / day</span></p>
+              <p className="cr-detail-sub">{car.brand} · {car.year} · {car.seats} seats · {car.transmission} · {car.fuel} <span className="cr-detail-price"><b>{peso(dailyRate(car))}</b> / day</span></p>
             </div>
             <ul className="cr-detail-specs" aria-label={`${car.name} specifications`}>
               <li><Icon name="car" size={18} /> {car.brand} · {car.year}</li>
@@ -1570,21 +1738,22 @@ function CarDetail({ cars, index, onClose, onPrev, onNext }: { cars: Car[]; inde
             </ul>
             <p className="cr-detail-note"><Icon name="pin" size={18} /> {car.mileage}</p>
             <div className="cr-detail-sec">
-              <h3>Rates</h3>
+              <h3>Rates per day</h3>
               <div className="cr-price-table">
-                <div className="cr-price-head"><span>Location</span><span>12 hrs</span><span>24 hrs</span></div>
-                <div className="cr-price-row"><span>Within Bulacan</span><span>{p.withinBulacan["12hrs"] !== undefined ? peso(p.withinBulacan["12hrs"]!) : "—"}</span><span>{peso(p.withinBulacan["24hrs"])}</span></div>
-                <div className="cr-price-row"><span>Outside Bulacan</span><span>{p.outsideBulacan["12hrs"] !== undefined ? peso(p.outsideBulacan["12hrs"]!) : "—"}</span><span>{peso(p.outsideBulacan["24hrs"])}</span></div>
-                <div className="cr-price-row"><span>Anywhere in Luzon</span><span>—</span><span>{peso(p.anywhereLuzon["24hrs"])}</span></div>
+                <div className="cr-price-head"><span>Days</span><span>Price</span></div>
+                {p.longTerm.days.map((d, i) => {
+                  const isPromo = d === "Promo";
+                  return (
+                    <div key={d} className={`cr-price-row${isPromo ? " is-promo" : ""}`}>
+                      <span>{d}{isPromo && <small className="cr-price-note">Minimum of 25 days</small>}</span>
+                      <span>{peso(p.longTerm.rates[i])}</span>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-            <div className="cr-detail-sec">
-              <h3>Long-term, per day</h3>
-              <div className="cr-term-table">
-                {p.longTerm.days.map((d, i) => (
-                  <div key={d} className="cr-term-cell"><span className="cr-term-days">{d} days</span><b>{peso(p.longTerm.rates[i])}</b></div>
-                ))}
-              </div>
+              <p className="cr-promo-hint"><b>Promo:</b> rent 25 days or more and pay less every day. Free airport delivery &amp; pickup, plus unlimited mileage.</p>
+              <p className="cr-fee-note"><b>Reservation fee:</b> 10% reservation fee to pencil-book and secure your rental period. Then, remaining balance upon delivery of the unit.</p>
+              <PriceCalculator car={car} />
             </div>
             <div className="cr-detail-cta cr-detail-cta--mobile">
               <A id="contact" className="cr-btn cr-btn--primary" onGo={onClose}>Ask About This Car <Icon name="arrow" size={18} /></A>
@@ -1661,66 +1830,168 @@ function Fleet() {
   );
 }
 
+// ===== PROMO =====
+function Promo() {
+  return (
+    <section id="promo" className="cr-sec cr-band--dark cr-promo" aria-labelledby="cr-promo-h">
+      <div className="cr-wrap">
+        <div className="cr-promo-grid">
+          <Reveal className="cr-promo-copy">
+            <span className="cr-promo-badge"><Icon name="star" size={14} /> Promo</span>
+            <h2 id="cr-promo-h" className="cr-h2">Rent <mark className="cr-mark">25 days</mark> or more. Pay less every day.</h2>
+            <p className="cr-intro">Book a long stay and lock in these daily rates. Free airport delivery and pickup, plus unlimited mileage, for the whole rental period.</p>
+            <ul className="cr-promo-perks">
+              <li><Icon name="check" size={18} /> Minimum 25 days rent</li>
+              <li><Icon name="check" size={18} /> Free delivery &amp; pick up (airport)</li>
+              <li><Icon name="check" size={18} /> Unlimited mileage</li>
+            </ul>
+            <A id="contact" className="cr-btn cr-btn--primary">Book this promo <Icon name="arrow" size={18} /></A>
+          </Reveal>
+          <Reveal className="cr-promo-prices" delay={80}>
+            <div className="cr-promo-prices-head">
+              <div>
+                <b>Daily rate</b>
+                <span className="cr-promo-kicker">Minimum 25 days</span>
+              </div>
+              <span className="cr-promo-tag">25+ days</span>
+            </div>
+            <ul>
+              {PROMO_RATES.map((p) => (
+                <li key={p.name}>
+                  <span className="cr-promo-car">
+                    <b>{p.name}</b>
+                    <span>{p.seats}{p.note ? ` · ${p.note}` : ""}</span>
+                  </span>
+                  <span className="cr-promo-price">
+                    <span className="cr-promo-was">
+                      <span className="cr-promo-off">-{Math.round((1 - p.price / p.regular) * 100)}%</span>
+                      <s>{peso(p.regular)}</s>
+                    </span>
+                    <span className="cr-promo-now"><b>{peso(p.price)}</b><small>/ day</small></span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="cr-promo-fine">Promo rate applies to rentals of 25 days or more. Regular rates shown are our 7-day daily rate.</p>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ===== RATES =====
 function Rates() {
+  const split = Math.ceil(CARS.length / 2);
+  const halves = [CARS.slice(0, split), CARS.slice(split)];
   return (
     <section id="rates" className="cr-sec cr-band--cream" aria-labelledby="cr-rates-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="02" eyebrow="Rates and inclusions" title={<span id="cr-rates-h">Clear rates, <mark className="cr-mark">nothing extra</mark></span>} intro="Weekly rentals save 10% and monthly rentals save 20%. All rates are in Philippine pesos for self-drive rentals." />
+          <SectionHeader layout="left" num="02" eyebrow="Rates and inclusions" title={<span id="cr-rates-h">Clear rates, <mark className="cr-mark">nothing extra</mark></span>} intro="Rates are per day and go down the longer you rent. Minimum rental is 7 days. All rates are in Philippine pesos for self-drive rentals. The Promo column applies to rentals of 25 days or more." />
         </Reveal>
         <Reveal>
-          <table className="cr-rt">
-            <caption className="cr-sr" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Rental rates by car category</caption>
-            <thead>
-              <tr><th scope="col">Category</th><th scope="col">Daily</th><th scope="col">Weekly</th><th scope="col">Monthly</th></tr>
-            </thead>
-            <tbody>
-              {RATE_ROWS.map((r) => (
-                <tr key={r.group}>
-                  <th scope="row">{r.group}<span>{r.examples}</span></th>
-                  <td><span className="cr-big">{php(r.daily)}</span></td>
-                  <td><span className="cr-big">{php(r.weekly)}</span><br /><span className="cr-tag">10% off</span></td>
-                  <td><span className="cr-big">{php(r.monthly)}</span><br /><span className="cr-tag">20% off</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="cr-rt-grid">
+            {halves.map((list, t) => (
+              <table className="cr-rt" key={t}>
+                <caption className="cr-sr" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Rental rates per car, per day ({t + 1} of {halves.length})</caption>
+                <thead>
+                  <tr><th scope="col">Car</th><th scope="col">7 days</th><th scope="col">10 days</th><th scope="col">15 days</th><th scope="col">30 days</th><th scope="col" className="cr-rt-promo"><A id="promo" className="cr-promo-headlink" label="Promo rates apply to rentals of 25 days or more. View promo details.">Promo</A></th></tr>
+                </thead>
+                <tbody>
+                  {list.map((car) => (
+                    <tr key={car.id}>
+                      <th scope="row">
+                        <span className="cr-rt-car">
+                          <CarImg id={car.id} alt="" />
+                          <span className="cr-rt-name">
+                            <b>{car.name}</b>
+                          </span>
+                        </span>
+                      </th>
+                      {car.pricing.longTerm.rates.map((rate, i) => {
+                        const isPromo = i === car.pricing.longTerm.days.length - 1;
+                        return (
+                          <td key={car.pricing.longTerm.days[i]} className={isPromo ? "cr-rt-promo" : undefined}>
+                            {isPromo ? (
+                              <A id="promo" className="cr-promo-cell" label={`${car.name} promo rate ${peso(rate)} per day, minimum of 25 days. View promo details.`}><span className="cr-big">{peso(rate)}</span></A>
+                            ) : (
+                              <span className="cr-big">{peso(rate)}</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+          </div>
           <div className="cr-rstack">
-            {RATE_ROWS.map((r) => (
-              <div key={r.group}>
-                <h3>{r.group}</h3>
-                <p>{r.examples}</p>
+            {CARS.map((car) => (
+              <div key={car.id}>
+                <div className="cr-rstack-head">
+                  <CarImg id={car.id} alt="" />
+                  <div>
+                    <h3>{car.name}</h3>
+                  </div>
+                </div>
                 <dl>
-                  <div><dt>Daily</dt><dd>{php(r.daily)}</dd></div>
-                  <div><dt>Weekly</dt><dd>{php(r.weekly)}<small>10% off</small></dd></div>
-                  <div><dt>Monthly</dt><dd>{php(r.monthly)}<small>20% off</small></dd></div>
+                  {car.pricing.longTerm.days.map((d, i) => (
+                    <div key={d} className={d === "Promo" ? "is-promo" : undefined}>
+                      {d === "Promo" && <A id="promo" className="cr-promo-rowlink" label={`${car.name} promo rate ${peso(car.pricing.longTerm.rates[i])} per day, minimum of 25 days. View promo details.`}><span aria-hidden="true" /></A>}
+                      <dt>{d}{d === "Promo" && <small>Minimum of 25 days</small>}</dt>
+                      <dd>{peso(car.pricing.longTerm.rates[i])}</dd>
+                    </div>
+                  ))}
                 </dl>
               </div>
             ))}
           </div>
+          <p className="cr-fee-note"><b>Reservation fee:</b> 10% reservation fee to pencil-book and secure your rental period. Then, remaining balance upon delivery of the unit.</p>
         </Reveal>
         <div className="cr-rates-grid">
           <Reveal className="cr-panel cr-panel--inc">
-            <h3>What is included</h3>
-            <ul className="cr-rows">
-              {INCLUSIONS.map((i) => (
-                <li key={i.title}><Icon name="check" size={20} /><div><b>{i.title}</b><span>{i.text}</span></div></li>
+            <h3>Inclusions</h3>
+            <div className="cr-incl cr-inc-grid">
+              <div className="cr-inc-main">
+                <h4><span>{INCLUSIONS[0].num}.</span> {INCLUSIONS[0].title}</h4>
+                <p>{INCLUSIONS[0].intro}</p>
+                {INCLUSIONS[0].options?.map((opt) => (
+                  <div key={opt.title} className="cr-inc-opt">
+                    <h5>{opt.title}</h5>
+                    {opt.note && <p className="cr-inc-note">{opt.note}</p>}
+                    <ul>
+                      {opt.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <div className="cr-inc-side">
+                {INCLUSIONS[0].minor && (
+                  <div className="cr-inc-minor">
+                    <h5>{INCLUSIONS[0].minor.title}</h5>
+                    <p>{INCLUSIONS[0].minor.text}</p>
+                  </div>
+                )}
+                {INCLUSIONS.slice(1).map((inc) => (
+                  <div key={inc.title} className="cr-inc-item">
+                    <h4><span>{inc.num}.</span> {inc.title}</h4>
+                    <p>{inc.intro}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+          <Reveal className="cr-panel cr-panel--exc" delay={80}>
+            <h3>Exclusions</h3>
+            <ul className="cr-excl">
+              {EXCLUSIONS.map((ex) => (
+                <li key={ex.title}><b>{ex.title}:</b> {ex.text}</li>
               ))}
             </ul>
-          </Reveal>
-          <Reveal className="cr-panel cr-panel--add" delay={80}>
-            <h3>Optional add-ons</h3>
-            <ul className="cr-rows cr-rows--price">
-              {ADDONS.map((a) => (
-                <li key={a.name}><div><b>{a.name}</b><span>{a.note}</span></div><strong>{a.price}</strong></li>
-              ))}
-            </ul>
-          </Reveal>
-          <Reveal className="cr-policy">
-            {POLICIES.map((p) => (
-              <div key={p.title}><Icon name={p.icon} size={26} /><h4>{p.title}</h4><p>{p.text}</p></div>
-            ))}
           </Reveal>
         </div>
       </div>
@@ -1778,7 +2049,7 @@ function Requirements() {
     <section id="requirements" className="cr-sec cr-band--dark" aria-labelledby="cr-req-h">
       <div className="cr-wrap">
         <Reveal>
-          <SectionHeader layout="left" num="03" eyebrow="Requirements and terms" title={<span id="cr-req-h">What to bring on <mark className="cr-mark">pickup day</mark></span>} intro="Five things to prepare before you arrive. Tap View example to see what each document should look like. The office will confirm everything again when you inquire." />
+          <SectionHeader layout="left" num="03" eyebrow="Requirements and terms" title={<span id="cr-req-h">What to bring on <mark className="cr-mark">pickup day</mark></span>} intro="Four things to prepare before you arrive. Tap View example to see what each document should look like. The office will confirm everything again when you inquire." />
         </Reveal>
         <ol className="cr-req">
           {REQUIREMENTS.map((r, i) => (
@@ -2185,7 +2456,7 @@ function Contact() {
                   <option value="Not sure yet">Not sure yet</option>
                 </select>
               </div>
-              <div className="cr-field-wrap cr-full"><label htmlFor="cr-period">Rental period</label><input id="cr-period" className="cr-field" type="text" name="period" placeholder="3 days, starting Dec 12" /></div>
+              <div className="cr-field-wrap cr-full"><label htmlFor="cr-period">Rental period</label><input id="cr-period" className="cr-field" type="text" name="period" placeholder="7 days, starting Dec 12" /></div>
               <div className="cr-field-wrap cr-full"><label htmlFor="cr-msg">Message</label><textarea id="cr-msg" className="cr-field" name="message" placeholder="Pickup time, with or without a driver, airport delivery, and anything else we should know." /></div>
             </div>
             <button type="button" className="cr-btn cr-btn--primary cr-btn--block">Send Inquiry <Icon name="arrow" size={18} /></button>
@@ -2329,6 +2600,7 @@ export default function Page() {
         <Hero />
         <Trust />
         <Fleet />
+        <Promo />
         <Rates />
         <Requirements />
         <Why />
